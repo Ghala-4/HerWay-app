@@ -1,0 +1,19 @@
+<resources>
+    <string name="app_name">HerWay3</string>
+    <string name="login">Login</string>
+    <string name="create_account">Create Account</string>
+    <string name="username_or_email">Username or Email</string>
+    <string name="password">Password</string>
+    <string name="create_account_title">Create Account</string>
+    <string name="username_hint">Username</string>
+    <string name="email_hint">Email</string>
+    <string name="password_hint">Password</string>
+    <string name="user_dashboard">User Dashboard</string>
+    <string name="driver_dashboard">Driver Dashboard</string>
+    <string name="admin_dashboard">Admin Dashboard</string>
+    <string name="no_bookings">No bookings (demo)</string>
+    <string name="rate_driver">Rate Driver</string>
+    <string name="user_details">User details</string>
+    <string name="subscription_title">Subscription / Booking</string>
+
+</resources>

@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:background="#FEE8EE">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp"
+        android:gravity="center_horizontal">
+
+        <!-- زر الرجوع -->
+        <ImageButton
+            android:id="@+id/btnBackDriver"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@android:color/transparent"
+            android:src="@drawable/outline_arrow_circle_left_24"
+            android:tint="#211E1E"
+            android:layout_marginBottom="20dp" />
+
+        <!-- عنوان الصفحة -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Driver Sign Up"
+            android:textColor="#F480A3"
+            android:textSize="28sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="32dp" />
+
+        <!-- اسم السائق -->
+        <EditText
+            android:id="@+id/etDriverName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:hint="Driver name"
+            android:inputType="text"
+            android:padding="16dp"
+            android:background="@drawable/edittext_background"
+            android:textColor="#000"
+            android:textColorHint="#F681A4"/>
+
+        <!-- إيميل -->
+        <EditText
+            android:id="@+id/etDriverEmail"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:hint="Email"
+            android:inputType="textEmailAddress"
+            android:padding="16dp"
+            android:background="@drawable/edittext_background"
+            android:textColor="#000"
+            android:textColorHint="#F681A4"/>
+
+        <!-- رقم الجوال -->
+        <EditText
+            android:id="@+id/etDriverPhone"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:hint="Phone number"
+            android:inputType="phone"
+            android:padding="16dp"
+            android:background="@drawable/edittext_background"
+            android:textColor="#000"
+            android:textColorHint="#F681A4"/>
+
+        <!-- كلمة المرور -->
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp">
+            
+            <EditText
+                android:id="@+id/etDriverPassword"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Password"
+                android:inputType="textPassword"
+                android:padding="16dp"
+                android:paddingEnd="48dp"
+                android:background="@drawable/edittext_background"
+                android:textColor="#000"
+                android:textColorHint="#F681A4"/>
+            
+            <ImageButton
+                android:id="@+id/btnToggleDriverPassword"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_alignParentEnd="true"
+                android:layout_centerVertical="true"
+                android:layout_marginEnd="8dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:src="@android:drawable/ic_menu_view"
+                android:contentDescription="Show/Hide Password"
+                android:tint="#F681A4" />
+        </RelativeLayout>
+
+        <!-- موديل السيارة -->
+        <EditText
+            android:id="@+id/etCarModel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:hint="Car model"
+            android:inputType="text"
+            android:padding="16dp"
+            android:background="@drawable/edittext_background"
+            android:textColor="#000"
+            android:textColorHint="#F681A4"/>
+
+        <!-- رقم اللوحة -->
+        <EditText
+            android:id="@+id/etPlateNumber"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:hint="Plate number"
+            android:inputType="text"
+            android:padding="16dp"
+            android:background="@drawable/edittext_background"
+            android:textColor="#000"
+            android:textColorHint="#F681A4"/>
+
+        <!-- عدد الركاب -->
+        <EditText
+            android:id="@+id/etPassengers"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:hint="Number of passengers"
+            android:inputType="number"
+            android:padding="16dp"
+            android:background="@drawable/edittext_background"
+            android:textColor="#000"
+            android:textColorHint="#F681A4"/>
+
+        <!-- المنطقة -->
+        <EditText
+            android:id="@+id/etDriverArea"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:hint="Area"
+            android:inputType="text"
+            android:padding="16dp"
+            android:background="@drawable/edittext_background"
+            android:textColor="#000"
+            android:textColorHint="#F681A4"/>
+
+        <!-- زر إنشاء الحساب -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="24dp">
+            
+            <Button
+                android:id="@+id/btnCreateDriverAccount"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:backgroundTint="#F681A4"
+                android:text="Create Driver Account"
+                android:textColor="#FFFFFF"
+                android:textSize="16sp"
+                android:padding="16dp"
+                android:textStyle="bold" />
+            
+            <ProgressBar
+                android:id="@+id/progressCreateDriverAccount"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_gravity="center"
+                android:visibility="gone"
+                android:indeterminateTint="#FFFFFF" />
+        </FrameLayout>
+
+    </LinearLayout>
+
+</ScrollView>

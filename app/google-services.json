@@ -1,0 +1,154 @@
+  {
+  "project_info": {
+    "project_number": "272973385340",
+    "project_id": "test-firebase-b17ac",
+    "storage_bucket": "test-firebase-b17ac.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:272973385340:android:9f3a65faf656adcc6783f9",
+        "android_client_info": {
+          "package_name": "com.example.flutter_application_1"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "272973385340-9l6m2geiq9gqddqdt6di1utksqma7san.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAmsiixe03dhJz6_YNE9mJ8Uv0fw9Qrhhg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "272973385340-9l6m2geiq9gqddqdt6di1utksqma7san.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "272973385340-5mbulo48ceh69gi7ud9cqb5dpk9tv29o.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.flutterApplication1"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:272973385340:android:65f5e9e09426f7f86783f9",
+        "android_client_info": {
+          "package_name": "com.example.herway3"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "272973385340-9l6m2geiq9gqddqdt6di1utksqma7san.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAmsiixe03dhJz6_YNE9mJ8Uv0fw9Qrhhg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "272973385340-9l6m2geiq9gqddqdt6di1utksqma7san.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "272973385340-5mbulo48ceh69gi7ud9cqb5dpk9tv29o.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.flutterApplication1"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:272973385340:android:22b7ee618b07a40f6783f9",
+        "android_client_info": {
+          "package_name": "com.example.my_protfolio_using_flutter"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "272973385340-9l6m2geiq9gqddqdt6di1utksqma7san.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAmsiixe03dhJz6_YNE9mJ8Uv0fw9Qrhhg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "272973385340-9l6m2geiq9gqddqdt6di1utksqma7san.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "272973385340-5mbulo48ceh69gi7ud9cqb5dpk9tv29o.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.flutterApplication1"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:272973385340:android:681f6e9dbba35bbd6783f9",
+        "android_client_info": {
+          "package_name": "com.parenteye.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "272973385340-9l6m2geiq9gqddqdt6di1utksqma7san.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAmsiixe03dhJz6_YNE9mJ8Uv0fw9Qrhhg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "272973385340-9l6m2geiq9gqddqdt6di1utksqma7san.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "272973385340-5mbulo48ceh69gi7ud9cqb5dpk9tv29o.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.flutterApplication1"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

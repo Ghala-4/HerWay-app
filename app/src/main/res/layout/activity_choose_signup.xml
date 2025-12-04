@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:padding="32dp"
+    android:background="#FEE8EE">
+
+    <!-- زر الرجوع -->
+    <ImageButton
+        android:id="@+id/btnBack"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_marginBottom="24dp"
+        android:src="@drawable/outline_arrow_circle_left_24"
+        android:background="@android:color/transparent"
+        android:tint="#211E1E" />
+
+    <!-- عنوان -->
+    <TextView
+        android:id="@+id/tvChoose"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Choose Account Type"
+        android:textColor="#F480A3"
+        android:textSize="26sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="40dp" />
+
+    <!-- زر تسجيل مستخدم -->
+    <Button
+        android:id="@+id/btnSignUpUser"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Sign Up as User"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:padding="14dp"
+        android:layout_marginBottom="20dp"
+        android:backgroundTint="#F681A4"
+        android:textColor="#FFFFFF" />
+
+    <!-- زر تسجيل سائق -->
+    <Button
+        android:id="@+id/btnSignUpDriver"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Sign Up as Driver"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:padding="14dp"
+        android:backgroundTint="#F480A3"
+        android:textColor="#FFFFFF" />
+
+</LinearLayout>

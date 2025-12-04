@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#FEE8EE"
+    android:padding="24dp">
+
+    <!-- المحتوى الرئيسي -->
+    <LinearLayout
+        android:id="@+id/mainContent"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Track Your Booking"
+            android:textSize="26sp"
+            android:textColor="#F480A3"
+            android:textStyle="bold"
+            android:layout_marginBottom="24dp"/>
+
+        <TextView
+            android:id="@+id/tvBookingStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Status: Pending"
+            android:textSize="18sp"
+            android:padding="12dp"
+            android:background="@android:drawable/editbox_background"/>
+
+        <TextView
+            android:id="@+id/tvDriverInfo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Driver: Not Assigned"
+            android:textSize="18sp"
+            android:padding="12dp"
+            android:layout_marginTop="16dp"
+            android:background="@android:drawable/editbox_background"/>
+    </LinearLayout>
+
+    <!-- القائمة العائمة -->
+    <LinearLayout
+        android:id="@+id/fabMenuLayout"
+        android:orientation="vertical"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentBottom="true"
+        android:layout_alignParentEnd="true"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="96dp"
+        android:gravity="center"
+        android:visibility="gone">
+
+        <com.google.android.material.floatingactionbutton.FloatingActionButton
+            android:id="@+id/fabHelp"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:src="@drawable/help"
+            app:backgroundTint="#F681A4"
+            app:tint="@android:color/white"
+            android:layout_marginBottom="12dp" />
+
+        <com.google.android.material.floatingactionbutton.FloatingActionButton
+            android:id="@+id/fabSafety"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:src="@drawable/baseline_shield_24"
+            app:backgroundTint="#F681A4"
+            app:tint="@android:color/white"
+            android:layout_marginBottom="12dp" />
+
+        <com.google.android.material.floatingactionbutton.FloatingActionButton
+            android:id="@+id/fabAbout"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:src="@drawable/ii"
+            app:backgroundTint="#F681A4"
+            app:tint="@android:color/white" />
+    </LinearLayout>
+
+    <!-- زر القائمة (+) -->
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/fabMenu"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentBottom="true"
+        android:layout_alignParentEnd="true"
+        android:layout_margin="24dp"
+        android:src="@drawable/baseline_add_circle_outline_24"
+        app:backgroundTint="#F681A4"
+        app:tint="@android:color/white" />
+
+</RelativeLayout>

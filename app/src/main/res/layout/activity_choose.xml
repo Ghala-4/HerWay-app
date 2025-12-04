@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#FEE8EE"
+    android:gravity="center_horizontal"
+    android:padding="32dp">
+
+    <!-- العنوان -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Choose Login Type"
+        android:textColor="#F480A3"
+        android:textSize="28sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="48dp" />
+
+    <!-- زر تسجيل دخول المستخدم -->
+    <Button
+        android:id="@+id/btnLoginUser"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Login as User"
+        android:textColor="#FFFFFF"
+        android:textSize="16sp"
+        android:backgroundTint="#F681A4"
+        android:padding="16dp"
+        android:layout_marginBottom="24dp"/>
+
+    <!-- زر تسجيل دخول السائق -->
+    <Button
+        android:id="@+id/btnLoginDriver"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Login as Driver"
+        android:textColor="#FFFFFF"
+        android:textSize="16sp"
+        android:backgroundTint="#F681A4"
+        android:padding="16dp" />
+
+</LinearLayout>
+
