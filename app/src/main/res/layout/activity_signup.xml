@@ -1,22 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="#FEE8EE"
+    android:fillViewport="true">
+
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
     android:orientation="vertical"
     android:padding="24dp"
     android:background="#FEE8EE"
-    android:gravity="center_horizontal">
+    android:gravity="center">
 
     <!-- زر الرجوع -->
     <ImageButton
         android:id="@+id/btnBack"
         android:layout_width="48dp"
         android:layout_height="48dp"
-        android:background="@android:color/transparent"
-        android:src="@drawable/outline_arrow_circle_left_24"
-        android:tint="#211E1E"
-        android:layout_marginBottom="20dp" />
+        android:layout_gravity="start"
+        android:layout_marginBottom="24dp"
+        android:src="@android:drawable/ic_menu_revert"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="Back"
+        app:tint="#F480A3" />
 
     <!-- عنوان الصفحة -->
     <TextView
@@ -26,7 +34,7 @@
         android:textColor="#F480A3"
         android:textSize="28sp"
         android:textStyle="bold"
-        android:layout_marginBottom="32dp" />
+        android:layout_marginBottom="40dp" />
 
     <!-- اسم المستخدم -->
     <EditText
@@ -102,16 +110,28 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
         
-        <Button
+        <androidx.cardview.widget.CardView
             android:id="@+id/btnCreateAccount"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:backgroundTint="#F681A4"
-            android:text="Create Account"
-            android:textColor="#FFFFFF"
-            android:textSize="16sp"
-            android:padding="16dp"
-            android:textStyle="bold" />
+            app:cardCornerRadius="16dp"
+            app:cardElevation="4dp"
+            app:cardBackgroundColor="#F681A4"
+            android:foreground="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true">
+
+            <TextView
+                android:id="@+id/tvCreateAccountText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Create Account"
+                android:textSize="18sp"
+                android:textColor="#FFFFFF"
+                android:textStyle="bold"
+                android:gravity="center"
+                android:padding="16dp" />
+        </androidx.cardview.widget.CardView>
         
         <ProgressBar
             android:id="@+id/progressCreateAccount"
@@ -123,3 +143,4 @@
     </FrameLayout>
 
 </LinearLayout>
+</ScrollView>

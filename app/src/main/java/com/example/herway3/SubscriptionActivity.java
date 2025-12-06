@@ -2,8 +2,10 @@ package com.example.herway3;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.widget.Button;
+import android.view.View;
 import android.widget.EditText;
+import android.widget.ImageButton;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -17,7 +19,8 @@ import java.util.HashMap;
 public class SubscriptionActivity extends AppCompatActivity {
 
     EditText etDestination, etDate;
-    Button btnSelectDriver, btnConfirm;
+    View btnSelectDriver, btnConfirm;
+    TextView tvSelectedDriver;
     String selectedDriverId, selectedDriverName;
     FirebaseAuth auth;
     FirebaseFirestore firestore;
@@ -30,10 +33,15 @@ public class SubscriptionActivity extends AppCompatActivity {
         auth = FirebaseAuth.getInstance();
         firestore = FirebaseFirestore.getInstance();
 
+        // زر الرجوع
+        ImageButton btnBack = findViewById(R.id.btnBack);
+        btnBack.setOnClickListener(v -> finish());
+
         etDestination = findViewById(R.id.etDestination);
         etDate = findViewById(R.id.etDate);
         btnSelectDriver = findViewById(R.id.btnSelectDriver);
         btnConfirm = findViewById(R.id.btnConfirmBooking);
+        tvSelectedDriver = findViewById(R.id.tvSelectedDriver);
 
         // اختيار السائق
         btnSelectDriver.setOnClickListener(v -> {
@@ -91,7 +99,9 @@ public class SubscriptionActivity extends AppCompatActivity {
         if (requestCode == 100 && resultCode == RESULT_OK) {
             selectedDriverId = data.getStringExtra("driverId");
             selectedDriverName = data.getStringExtra("driverName");
-            btnSelectDriver.setText("Selected: " + selectedDriverName);
+            if (tvSelectedDriver != null) {
+                tvSelectedDriver.setText("Selected: " + selectedDriverName);
+            }
         }
     }
 }

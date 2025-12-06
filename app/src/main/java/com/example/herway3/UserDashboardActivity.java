@@ -13,7 +13,7 @@ import com.google.firebase.auth.FirebaseAuth;
 
 public class UserDashboardActivity extends AppCompatActivity {
 
-    View btnBook, btnTrack, btnRate, btnTrackYour;
+    View btnBook, btnTrack, btnRate, btnTrackYour, btnPreviousRequests, btnPendingRequests;
     FloatingActionButton fabMenu, fabHelp, fabSafety, fabAbout, fabSignOut;
     View fabMenuLayout;
     boolean isOpen = false;
@@ -45,6 +45,8 @@ public class UserDashboardActivity extends AppCompatActivity {
         btnTrack = findViewById(R.id.btnTrack);
         btnRate = findViewById(R.id.btnRate);
         btnTrackYour = findViewById(R.id.btnTrackYour);
+        btnPreviousRequests = findViewById(R.id.btnPreviousRequests);
+        btnPendingRequests = findViewById(R.id.btnPendingRequests);
 
         btnBook.setOnClickListener(v ->
                 startActivity(new Intent(UserDashboardActivity.this, SubscriptionActivity.class))
@@ -57,8 +59,19 @@ public class UserDashboardActivity extends AppCompatActivity {
         btnRate.setOnClickListener(v ->
                 startActivity(new Intent(UserDashboardActivity.this, SelectDriverActivity.class))
         );
+        
         btnTrackYour.setOnClickListener(v ->
                 startActivity(new Intent(UserDashboardActivity.this, TrackBookingUserActivity.class))
+        );
+
+        btnPreviousRequests.setOnClickListener(v -> {
+            Intent previousIntent = new Intent(UserDashboardActivity.this, PreviousRequestsActivity.class);
+            previousIntent.putExtra("userType", "user");
+            startActivity(previousIntent);
+        });
+
+        btnPendingRequests.setOnClickListener(v ->
+                startActivity(new Intent(UserDashboardActivity.this, UserRequestsActivity.class))
         );
 
 
@@ -97,7 +110,9 @@ public class UserDashboardActivity extends AppCompatActivity {
     private void signOut() {
         auth.signOut();
         Toast.makeText(this, "Logged out successfully", Toast.LENGTH_SHORT).show();
-        startActivity(new Intent(this, LoginActivity.class));
+        Intent intent = new Intent(this, SplashActivity.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
         finish();
     }
 
@@ -111,7 +126,9 @@ public class UserDashboardActivity extends AppCompatActivity {
         // عند الضغط على زر الرجوع، تسجيل الخروج
         auth.signOut();
         Toast.makeText(this, "Logged out successfully", Toast.LENGTH_SHORT).show();
-        startActivity(new Intent(this, LoginActivity.class));
+        Intent intent = new Intent(this, SplashActivity.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
         finish();
     }
 }

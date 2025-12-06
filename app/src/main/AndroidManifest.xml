@@ -108,7 +108,29 @@
             android:name=".DriverSignUpActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".SelectDriverForBookingActivity"
+            android:exported="false" />
 
+        <activity
+            android:name=".DriverRequestsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".DriverReviewRequestActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".UserReviewDriverActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".UserRequestsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".PreviousRequestsActivity"
+            android:exported="false" />
 
     </application>
 

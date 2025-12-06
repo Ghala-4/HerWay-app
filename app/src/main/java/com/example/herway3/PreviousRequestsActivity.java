@@ -181,21 +181,30 @@ public class PreviousRequestsActivity extends AppCompatActivity implements Booki
     @Override
     public void onBookingClick(DriverRequestsActivity.Booking booking) {
         // عرض تفاصيل الطلب السابق وإمكانية التقييم إذا كان مكتمل
-        if (booking.getStatus().equals("completed") && userType.equals("user")) {
-            // إمكانية التقييم
-            Intent intent = new Intent(this, RateDriverActivity.class);
-            intent.putExtra("driverId", booking.getDriverId());
-            intent.putExtra("driverName", booking.getDriverId()); // سيتم تحديثه
-            startActivity(intent);
+        if (booking.getStatus().equals("accepted") || booking.getStatus().equals("completed")) {
+            if (userType.equals("user")) {
+                // إمكانية التقييم للمستخدم
+                // تحميل اسم السائق
+                firestore.collection("users").document(booking.getDriverId()).get()
+                        .addOnSuccessListener(documentSnapshot -> {
+                            if (documentSnapshot.exists()) {
+                                String driverName = documentSnapshot.getString("name");
+                                Intent intent = new Intent(this, RateDriverActivity.class);
+                                intent.putExtra("driverId", booking.getDriverId());
+                                intent.putExtra("driverName", driverName != null ? driverName : "Driver");
+                                intent.putExtra("bookingId", booking.getBookingId());
+                                startActivity(intent);
+                            }
+                        });
+            }
         }
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        if (userType != null) {
-            loadPreviousBookings();
-        }
+        // لا نحتاج لإعادة التحميل هنا لأن onCreate يقوم بذلك
+        // فقط نحدث القائمة إذا كان هناك تغييرات
     }
 }
 

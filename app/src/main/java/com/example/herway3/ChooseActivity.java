@@ -2,13 +2,15 @@ package com.example.herway3;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.widget.Button;
+import android.view.View;
+import android.widget.ImageButton;
 
 import androidx.appcompat.app.AppCompatActivity;
 
 public class ChooseActivity extends AppCompatActivity {
 
-    Button btnLoginUser, btnLoginDriver;
+    View btnLoginUser, btnLoginDriver;
+    ImageButton btnBack;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -17,6 +19,10 @@ public class ChooseActivity extends AppCompatActivity {
 
         btnLoginUser = findViewById(R.id.btnLoginUser);
         btnLoginDriver = findViewById(R.id.btnLoginDriver);
+        btnBack = findViewById(R.id.btnBack);
+
+        // زر الرجوع
+        btnBack.setOnClickListener(v -> finish());
 
         // ✅ زر المستخدم يفتح صفحة تسجيل الدخول العادية
         btnLoginUser.setOnClickListener(v ->

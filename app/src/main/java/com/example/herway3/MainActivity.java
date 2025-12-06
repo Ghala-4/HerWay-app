@@ -77,7 +77,7 @@ package com.example.herway3;
 import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
-import android.widget.Button;
+import android.view.View;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -89,7 +89,7 @@ import com.google.firebase.analytics.FirebaseAnalytics;
 
 public class MainActivity extends AppCompatActivity {
 
-    Button btnLogin, btnSignup;
+    View btnLogin, btnSignup;
     private FirebaseAnalytics mFirebaseAnalytics;
 
     @Override

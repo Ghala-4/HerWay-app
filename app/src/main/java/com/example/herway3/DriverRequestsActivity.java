@@ -3,6 +3,7 @@ package com.example.herway3;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.ImageButton;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -42,6 +43,12 @@ public class DriverRequestsActivity extends AppCompatActivity implements Booking
         recyclerViewBookings = findViewById(R.id.recyclerViewBookings);
         progressBar = findViewById(R.id.progressBar);
         tvNoBookings = findViewById(R.id.tvNoBookings);
+
+        // زر الرجوع
+        ImageButton btnBack = findViewById(R.id.btnBack);
+        if (btnBack != null) {
+            btnBack.setOnClickListener(v -> finish());
+        }
 
         firestore = FirebaseFirestore.getInstance();
         auth = FirebaseAuth.getInstance();

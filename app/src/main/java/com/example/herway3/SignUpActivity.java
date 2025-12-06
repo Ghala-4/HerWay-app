@@ -5,10 +5,10 @@ import android.os.Bundle;
 import android.text.InputType;
 import android.util.Log;
 import android.view.View;
-import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.ProgressBar;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -22,7 +22,8 @@ import java.util.HashMap;
 public class SignUpActivity extends AppCompatActivity {
 
     EditText etUsername, etEmail, etPassword, etNeighborhood;
-    Button btnCreateAccount;
+    View btnCreateAccount;
+    TextView tvCreateAccountText;
     ProgressBar progressCreateAccount;
     ImageButton btnTogglePassword, btnBack;
     boolean isPasswordVisible = false;
@@ -40,6 +41,7 @@ public class SignUpActivity extends AppCompatActivity {
         etPassword = findViewById(R.id.etPassword);
         etNeighborhood = findViewById(R.id.etNeighborhood);
         btnCreateAccount = findViewById(R.id.btnCreateAccount);
+        tvCreateAccountText = findViewById(R.id.tvCreateAccountText);
         progressCreateAccount = findViewById(R.id.progressCreateAccount);
         btnTogglePassword = findViewById(R.id.btnTogglePassword);
         btnBack = findViewById(R.id.btnBack);
@@ -165,11 +167,11 @@ public class SignUpActivity extends AppCompatActivity {
 
     private void showLoading(boolean isLoading) {
         if (isLoading) {
-            btnCreateAccount.setText("");
+            tvCreateAccountText.setText("");
             btnCreateAccount.setEnabled(false);
             progressCreateAccount.setVisibility(View.VISIBLE);
         } else {
-            btnCreateAccount.setText("Create Account");
+            tvCreateAccountText.setText("Create Account");
             btnCreateAccount.setEnabled(true);
             progressCreateAccount.setVisibility(View.GONE);
         }

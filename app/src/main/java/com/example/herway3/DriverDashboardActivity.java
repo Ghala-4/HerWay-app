@@ -75,9 +75,11 @@ public class DriverDashboardActivity extends AppCompatActivity {
                 startActivity(new Intent(this, DriverRequestsActivity.class))
         );
 
-        btnTrackTrips.setOnClickListener(v ->
-                startActivity(new Intent(this, TrackTripActivity.class))
-        );
+        btnTrackTrips.setOnClickListener(v -> {
+            Intent intent = new Intent(this, PreviousRequestsActivity.class);
+            intent.putExtra("userType", "driver");
+            startActivity(intent);
+        });
 
         fabMenu.setOnClickListener(v -> {
             fabMenuLayout.setVisibility(isMenuOpen ? View.GONE : View.VISIBLE);

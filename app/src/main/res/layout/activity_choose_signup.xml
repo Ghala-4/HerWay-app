@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:gravity="center"
-    android:padding="32dp"
+    android:padding="24dp"
     android:background="#FEE8EE">
 
     <!-- زر الرجوع -->
@@ -12,10 +13,12 @@
         android:id="@+id/btnBack"
         android:layout_width="48dp"
         android:layout_height="48dp"
+        android:layout_gravity="start"
         android:layout_marginBottom="24dp"
-        android:src="@drawable/outline_arrow_circle_left_24"
-        android:background="@android:color/transparent"
-        android:tint="#211E1E" />
+        android:src="@android:drawable/ic_menu_revert"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="Back"
+        app:tint="#F480A3" />
 
     <!-- عنوان -->
     <TextView
@@ -24,33 +27,55 @@
         android:layout_height="wrap_content"
         android:text="Choose Account Type"
         android:textColor="#F480A3"
-        android:textSize="26sp"
+        android:textSize="28sp"
         android:textStyle="bold"
-        android:layout_marginBottom="40dp" />
+        android:layout_marginBottom="48dp" />
 
     <!-- زر تسجيل مستخدم -->
-    <Button
+    <androidx.cardview.widget.CardView
         android:id="@+id/btnSignUpUser"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Sign Up as User"
-        android:textSize="18sp"
-        android:textStyle="bold"
-        android:padding="14dp"
-        android:layout_marginBottom="20dp"
-        android:backgroundTint="#F681A4"
-        android:textColor="#FFFFFF" />
+        android:layout_marginBottom="16dp"
+        app:cardCornerRadius="16dp"
+        app:cardElevation="4dp"
+        app:cardBackgroundColor="#F681A4"
+        android:foreground="?attr/selectableItemBackground"
+        android:clickable="true"
+        android:focusable="true">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Sign Up as User"
+            android:textSize="18sp"
+            android:textColor="#FFFFFF"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:padding="16dp" />
+    </androidx.cardview.widget.CardView>
 
     <!-- زر تسجيل سائق -->
-    <Button
+    <androidx.cardview.widget.CardView
         android:id="@+id/btnSignUpDriver"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Sign Up as Driver"
-        android:textSize="18sp"
-        android:textStyle="bold"
-        android:padding="14dp"
-        android:backgroundTint="#F480A3"
-        android:textColor="#FFFFFF" />
+        app:cardCornerRadius="16dp"
+        app:cardElevation="4dp"
+        app:cardBackgroundColor="#F681A4"
+        android:foreground="?attr/selectableItemBackground"
+        android:clickable="true"
+        android:focusable="true">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Sign Up as Driver"
+            android:textSize="18sp"
+            android:textColor="#FFFFFF"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:padding="16dp" />
+    </androidx.cardview.widget.CardView>
 
 </LinearLayout>

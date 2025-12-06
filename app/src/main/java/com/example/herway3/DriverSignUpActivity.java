@@ -4,10 +4,10 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.text.InputType;
 import android.view.View;
-import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.ProgressBar;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -22,7 +22,8 @@ public class DriverSignUpActivity extends AppCompatActivity {
 
     EditText etDriverName, etDriverEmail, etDriverPhone, etDriverPassword,
             etCarModel, etPlateNumber, etPassengers, etDriverArea;
-    Button btnCreateDriverAccount;
+    View btnCreateDriverAccount;
+    TextView tvCreateDriverAccountText;
     ImageButton btnBackDriver, btnToggleDriverPassword;
     ProgressBar progressCreateDriverAccount;
     boolean isPasswordVisible = false;
@@ -46,6 +47,7 @@ public class DriverSignUpActivity extends AppCompatActivity {
         etDriverArea     = findViewById(R.id.etDriverArea);
 
         btnCreateDriverAccount = findViewById(R.id.btnCreateDriverAccount);
+        tvCreateDriverAccountText = findViewById(R.id.tvCreateDriverAccountText);
         btnBackDriver          = findViewById(R.id.btnBackDriver);
         progressCreateDriverAccount = findViewById(R.id.progressCreateDriverAccount);
         btnToggleDriverPassword = findViewById(R.id.btnToggleDriverPassword);
@@ -191,11 +193,11 @@ public class DriverSignUpActivity extends AppCompatActivity {
 
     private void showLoading(boolean isLoading) {
         if (isLoading) {
-            btnCreateDriverAccount.setText("");
+            tvCreateDriverAccountText.setText("");
             btnCreateDriverAccount.setEnabled(false);
             progressCreateDriverAccount.setVisibility(View.VISIBLE);
         } else {
-            btnCreateDriverAccount.setText("Create Driver Account");
+            tvCreateDriverAccountText.setText("Create Driver Account");
             btnCreateDriverAccount.setEnabled(true);
             progressCreateDriverAccount.setVisibility(View.GONE);
         }

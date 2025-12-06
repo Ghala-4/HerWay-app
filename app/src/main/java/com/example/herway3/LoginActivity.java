@@ -4,10 +4,10 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.text.InputType;
 import android.view.View;
-import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.ProgressBar;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -17,9 +17,10 @@ import com.google.firebase.auth.FirebaseAuth;
 public class LoginActivity extends AppCompatActivity {
 
     EditText etEmail, etPassword;
-    Button btnLogin, btnCreateAccount;
+    View btnLogin;
+    TextView tvLoginText;
     ProgressBar progressLogin;
-    ImageButton btnTogglePassword;
+    ImageButton btnTogglePassword, btnBack;
     boolean isPasswordVisible = false;
 
     FirebaseAuth auth;
@@ -36,8 +37,13 @@ public class LoginActivity extends AppCompatActivity {
         etEmail = findViewById(R.id.etEmail);
         etPassword = findViewById(R.id.etPassword);
         btnLogin = findViewById(R.id.btnLogin);
+        tvLoginText = findViewById(R.id.tvLoginText);
         progressLogin = findViewById(R.id.progressLogin);
         btnTogglePassword = findViewById(R.id.btnTogglePassword);
+        btnBack = findViewById(R.id.btnBack);
+
+        // زر الرجوع
+        btnBack.setOnClickListener(v -> finish());
 
         auth = FirebaseAuth.getInstance();
 
@@ -104,11 +110,11 @@ public class LoginActivity extends AppCompatActivity {
 
     private void showLoading(boolean isLoading) {
         if (isLoading) {
-            btnLogin.setText("");
+            tvLoginText.setText("");
             btnLogin.setEnabled(false);
             progressLogin.setVisibility(View.VISIBLE);
         } else {
-            btnLogin.setText("Login");
+            tvLoginText.setText("Login");
             btnLogin.setEnabled(true);
             progressLogin.setVisibility(View.GONE);
         }

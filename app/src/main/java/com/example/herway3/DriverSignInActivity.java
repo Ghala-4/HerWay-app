@@ -3,7 +3,7 @@ package com.example.herway3;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.InputType;
-import android.widget.Button;
+import android.view.View;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.Toast;
@@ -16,8 +16,8 @@ import com.google.firebase.firestore.FirebaseFirestore;
 public class DriverSignInActivity extends AppCompatActivity {
 
     private EditText etDriverEmail, etDriverPassword;
-    private Button btnDriverLogin;
-    private ImageButton btnToggleDriverPassword;
+    private View btnDriverLogin;
+    private ImageButton btnToggleDriverPassword, btnBack;
     private boolean isPasswordVisible = false;
 
     FirebaseAuth auth;
@@ -32,6 +32,10 @@ public class DriverSignInActivity extends AppCompatActivity {
         etDriverPassword = findViewById(R.id.etDriverPassword);
         btnDriverLogin = findViewById(R.id.btnDriverLogin);
         btnToggleDriverPassword = findViewById(R.id.btnToggleDriverPassword);
+        btnBack = findViewById(R.id.btnBack);
+
+        // زر الرجوع
+        btnBack.setOnClickListener(v -> finish());
 
         auth = FirebaseAuth.getInstance();
         firestore = FirebaseFirestore.getInstance();

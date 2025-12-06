@@ -2,7 +2,7 @@ package com.example.herway3;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.widget.Button;
+import android.view.View;
 import android.widget.ImageButton;
 import android.widget.TextView;
 
@@ -10,7 +10,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 public class ChooseSignUpActivity extends AppCompatActivity {
 
-    Button btnSignUpUser, btnSignUpDriver;
+    View btnSignUpUser, btnSignUpDriver;
     ImageButton btnBack;
     TextView tvChoose;
 

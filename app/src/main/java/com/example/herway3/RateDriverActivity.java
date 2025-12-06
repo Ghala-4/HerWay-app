@@ -33,6 +33,7 @@ public class RateDriverActivity extends AppCompatActivity {
     FirebaseFirestore firestore;
     String driverId;
     String driverName;
+    String bookingId;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -47,6 +48,7 @@ public class RateDriverActivity extends AppCompatActivity {
         if (intent != null) {
             driverId = intent.getStringExtra("driverId");
             driverName = intent.getStringExtra("driverName");
+            bookingId = intent.getStringExtra("bookingId");
         }
 
         ratingBar = findViewById(R.id.ratingBar);
@@ -94,13 +96,28 @@ public class RateDriverActivity extends AppCompatActivity {
             ratingData.put("rating", rating);
             ratingData.put("comment", comment.isEmpty() ? "" : comment);
             ratingData.put("createdAt", Timestamp.now());
+            
+            // ربط التقييم بالطلب إذا كان موجود
+            if (bookingId != null && !bookingId.isEmpty()) {
+                ratingData.put("bookingId", bookingId);
+            }
 
             // حفظ في collection "ratings"
             firestore.collection("ratings")
                     .add(ratingData)
                     .addOnSuccessListener(documentReference -> {
-                        Toast.makeText(this, "Thank you for rating!", Toast.LENGTH_SHORT).show();
-                        finish();
+                        // تحديث حالة الطلب إلى completed إذا كان مربوط
+                        if (bookingId != null && !bookingId.isEmpty()) {
+                            firestore.collection("bookings").document(bookingId)
+                                    .update("status", "completed")
+                                    .addOnSuccessListener(aVoid -> {
+                                        Toast.makeText(this, "Thank you for rating!", Toast.LENGTH_SHORT).show();
+                                        finish();
+                                    });
+                        } else {
+                            Toast.makeText(this, "Thank you for rating!", Toast.LENGTH_SHORT).show();
+                            finish();
+                        }
                     })
                     .addOnFailureListener(e -> {
                         Toast.makeText(this, "Error submitting rating: " + e.getMessage(), Toast.LENGTH_LONG).show();
