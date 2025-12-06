@@ -77,8 +77,30 @@ public class SignUpActivity extends AppCompatActivity {
             // إظهار دائرة التحميل وإخفاء النص
             showLoading(true);
 
-            // إنشاء حساب جديد في Firebase Authentication
-            auth.createUserWithEmailAndPassword(email, password)
+            // التحقق من أن اسم المستخدم فريد (Unique)
+            firestore.collection("users")
+                    .whereEqualTo("username", username)
+                    .limit(1)
+                    .get()
+                    .addOnSuccessListener(queryDocumentSnapshots -> {
+                        if (!queryDocumentSnapshots.isEmpty()) {
+                            showLoading(false);
+                            Toast.makeText(this, "This username is already taken. Please choose another one.", Toast.LENGTH_LONG).show();
+                        } else {
+                            // اسم المستخدم متاح، متابعة إنشاء الحساب
+                            createUserAccount(username, email, password, neighborhood);
+                        }
+                    })
+                    .addOnFailureListener(e -> {
+                        showLoading(false);
+                        Toast.makeText(this, "Error checking username: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                    });
+        });
+    }
+
+    private void createUserAccount(String username, String email, String password, String neighborhood) {
+        // إنشاء حساب جديد في Firebase Authentication
+        auth.createUserWithEmailAndPassword(email, password)
                     .addOnCompleteListener(task -> {
                         if (task.isSuccessful()) {
                             String uid = auth.getCurrentUser().getUid();
@@ -138,7 +160,7 @@ public class SignUpActivity extends AppCompatActivity {
                             Toast.makeText(this, errorMessage, Toast.LENGTH_LONG).show();
                         }
                     });
-        });
+
     }
 
     private void showLoading(boolean isLoading) {

@@ -103,6 +103,28 @@ public class DriverSignUpActivity extends AppCompatActivity {
         // إظهار دائرة التحميل وإخفاء النص
         showLoading(true);
 
+        // التحقق من أن اسم السائق فريد (Unique)
+        firestore.collection("users")
+                .whereEqualTo("name", name)
+                .limit(1)
+                .get()
+                .addOnSuccessListener(queryDocumentSnapshots -> {
+                    if (!queryDocumentSnapshots.isEmpty()) {
+                        showLoading(false);
+                        Toast.makeText(this, "This driver name is already taken. Please choose another one.", Toast.LENGTH_LONG).show();
+                    } else {
+                        // اسم السائق متاح، متابعة إنشاء الحساب
+                        createDriverAccount(name, email, phone, password, carModel, plate, passengers, area);
+                    }
+                })
+                .addOnFailureListener(e -> {
+                    showLoading(false);
+                    Toast.makeText(this, "Error checking driver name: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                });
+    }
+
+    private void createDriverAccount(String name, String email, String phone, String password, 
+                                     String carModel, String plate, int passengers, String area) {
         // 1️⃣ تسجيل السائق في Firebase Authentication
         auth.createUserWithEmailAndPassword(email, password)
                 .addOnSuccessListener(authResult -> {
@@ -112,8 +134,8 @@ public class DriverSignUpActivity extends AppCompatActivity {
                     // 2️⃣ تخزين بيانات السائق في Firestore collection "users" مع role = "driver"
                     HashMap<String, Object> driverData = new HashMap<>();
                     driverData.put("uid", uid);
-                    driverData.put("username", name); // استخدام username بدلاً من name للتوافق مع بنية users
-                    driverData.put("name", name); // حفظ name أيضاً للتوافق
+                    driverData.put("username", name); // استخدام username للتوافق مع بنية users
+                    driverData.put("name", name); // حفظ name للتحقق من التفرد
                     driverData.put("email", email);
                     driverData.put("phone", phone);
                     driverData.put("carModel", carModel);

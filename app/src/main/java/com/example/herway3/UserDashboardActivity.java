@@ -3,7 +3,6 @@ package com.example.herway3;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
-import android.widget.Button;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -14,7 +13,7 @@ import com.google.firebase.auth.FirebaseAuth;
 
 public class UserDashboardActivity extends AppCompatActivity {
 
-    Button btnBook, btnTrack, btnRate, btnTrackYour;
+    View btnBook, btnTrack, btnRate, btnTrackYour;
     FloatingActionButton fabMenu, fabHelp, fabSafety, fabAbout, fabSignOut;
     View fabMenuLayout;
     boolean isOpen = false;
@@ -56,7 +55,7 @@ public class UserDashboardActivity extends AppCompatActivity {
         );
 
         btnRate.setOnClickListener(v ->
-                startActivity(new Intent(UserDashboardActivity.this, RateDriverActivity.class))
+                startActivity(new Intent(UserDashboardActivity.this, SelectDriverActivity.class))
         );
         btnTrackYour.setOnClickListener(v ->
                 startActivity(new Intent(UserDashboardActivity.this, TrackBookingUserActivity.class))

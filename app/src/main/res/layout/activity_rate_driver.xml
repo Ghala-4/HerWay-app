@@ -7,13 +7,29 @@
     android:background="#FEE8EE"
     android:padding="24dp">
 
+    <!-- زر الرجوع -->
+    <ImageButton
+        android:id="@+id/btnBack"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_alignParentStart="true"
+        android:layout_alignParentTop="true"
+        android:layout_marginStart="8dp"
+        android:layout_marginTop="8dp"
+        android:src="@android:drawable/ic_menu_revert"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="Back"
+        android:tint="#F480A3" />
+
     <!-- المحتوى الأساسي -->
     <LinearLayout
         android:id="@+id/mainContent"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:gravity="center_horizontal">
+        android:gravity="center_horizontal"
+        android:layout_below="@id/btnBack"
+        android:layout_marginTop="16dp">
 
         <TextView
             android:layout_width="wrap_content"
@@ -22,6 +38,15 @@
             android:textSize="26sp"
             android:textColor="#F480A3"
             android:textStyle="bold"
+            android:layout_marginBottom="16dp"/>
+
+        <TextView
+            android:id="@+id/tvDriverName"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Driver Name"
+            android:textSize="18sp"
+            android:textColor="#000000"
             android:layout_marginBottom="24dp"/>
 
         <RatingBar
@@ -30,6 +55,9 @@
             android:layout_height="wrap_content"
             android:numStars="5"
             android:stepSize="1.0"
+            android:progressTint="#FFD700"
+            android:progressBackgroundTint="#CCCCCC"
+            android:secondaryProgressTint="#FFD700"
             android:layout_marginBottom="24dp"/>
 
         <EditText

@@ -5,36 +5,106 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.RatingBar;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.Timestamp;
+
+import java.util.HashMap;
 
 public class RateDriverActivity extends AppCompatActivity {
 
     RatingBar ratingBar;
     EditText etComment;
     Button btnSubmit;
+    TextView tvDriverName;
     FloatingActionButton fabMenu, fabHelp, fabSafety, fabAbout;
     View fabMenuLayout;
     boolean isOpen = false;
+
+    FirebaseAuth auth;
+    FirebaseFirestore firestore;
+    String driverId;
+    String driverName;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_rate_driver);
 
+        auth = FirebaseAuth.getInstance();
+        firestore = FirebaseFirestore.getInstance();
+
+        // الحصول على بيانات السائق من Intent
+        Intent intent = getIntent();
+        if (intent != null) {
+            driverId = intent.getStringExtra("driverId");
+            driverName = intent.getStringExtra("driverName");
+        }
+
         ratingBar = findViewById(R.id.ratingBar);
         etComment = findViewById(R.id.etComment);
         btnSubmit = findViewById(R.id.btnSubmitRating);
+        tvDriverName = findViewById(R.id.tvDriverName);
+        
+        // زر الرجوع
+        ImageButton btnBack = findViewById(R.id.btnBack);
+        btnBack.setOnClickListener(v -> finish());
+
+        // عرض اسم السائق
+        if (driverName != null && tvDriverName != null) {
+            tvDriverName.setText("Rating: " + driverName);
+        }
+
+        // التحقق من وجود driverId
+        if (driverId == null) {
+            Toast.makeText(this, "Driver not selected. Please select a driver first.", Toast.LENGTH_LONG).show();
+            finish();
+            return;
+        }
 
         btnSubmit.setOnClickListener(v -> {
             float rating = ratingBar.getRating();
             String comment = etComment.getText().toString().trim();
-            Toast.makeText(this, "Thank you for rating!", Toast.LENGTH_SHORT).show();
-            finish();
+
+            if (rating == 0) {
+                Toast.makeText(this, "Please select a rating", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            if (auth.getCurrentUser() == null) {
+                Toast.makeText(this, "Please login first", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            String userId = auth.getCurrentUser().getUid();
+
+            // حفظ التقييم في Firestore
+            HashMap<String, Object> ratingData = new HashMap<>();
+            ratingData.put("userId", userId);
+            ratingData.put("driverId", driverId);
+            ratingData.put("driverName", driverName);
+            ratingData.put("rating", rating);
+            ratingData.put("comment", comment.isEmpty() ? "" : comment);
+            ratingData.put("createdAt", Timestamp.now());
+
+            // حفظ في collection "ratings"
+            firestore.collection("ratings")
+                    .add(ratingData)
+                    .addOnSuccessListener(documentReference -> {
+                        Toast.makeText(this, "Thank you for rating!", Toast.LENGTH_SHORT).show();
+                        finish();
+                    })
+                    .addOnFailureListener(e -> {
+                        Toast.makeText(this, "Error submitting rating: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                    });
         });
 
         // القائمة العائمة

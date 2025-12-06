@@ -48,7 +48,9 @@ public class DriverSignInActivity extends AppCompatActivity {
                         if (documentSnapshot.exists()) {
                             String role = documentSnapshot.getString("role");
                             if ("driver".equals(role)) {
-                                startActivity(new Intent(this, DriverDashboardActivity.class));
+                                Intent intent = new Intent(this, DriverDashboardActivity.class);
+                                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                                startActivity(intent);
                                 finish();
                             }
                         }
@@ -92,7 +94,9 @@ public class DriverSignInActivity extends AppCompatActivity {
                                     String role = documentSnapshot.getString("role");
                                     if ("driver".equals(role)) {
                                         Toast.makeText(this, "Driver Login Successful!", Toast.LENGTH_SHORT).show();
-                                        startActivity(new Intent(this, DriverDashboardActivity.class));
+                                        Intent intent = new Intent(this, DriverDashboardActivity.class);
+                                        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                                        startActivity(intent);
                                         finish();
                                     } else {
                                         Toast.makeText(this, "This account is not registered as a driver!", Toast.LENGTH_LONG).show();

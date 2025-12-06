@@ -72,7 +72,7 @@ public class DriverDashboardActivity extends AppCompatActivity {
         fabMenuLayout = findViewById(R.id.fabMenuLayout);
 
         btnViewBookings.setOnClickListener(v ->
-                startActivity(new Intent(this, TrackBookingActivity.class))
+                startActivity(new Intent(this, DriverRequestsActivity.class))
         );
 
         btnTrackTrips.setOnClickListener(v ->
@@ -100,7 +100,9 @@ public class DriverDashboardActivity extends AppCompatActivity {
         });
 
         fabSignOut.setOnClickListener(v -> {
-            // الانتقال إلى صفحة Splash Screen
+            // تسجيل الخروج ثم الانتقال إلى صفحة Splash Screen
+            auth.signOut();
+            Toast.makeText(this, "Logged out successfully", Toast.LENGTH_SHORT).show();
             Intent intent = new Intent(this, SplashActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(intent);

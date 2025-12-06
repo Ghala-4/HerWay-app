@@ -35,6 +35,16 @@
         android:background="@android:drawable/edit_text"/>
 
     <Button
+        android:id="@+id/btnSelectDriver"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Select Driver"
+        android:backgroundTint="#F681A4"
+        android:textColor="#FFFFFF"
+        android:padding="14dp"
+        android:layout_marginBottom="16dp"/>
+
+    <Button
         android:id="@+id/btnConfirmBooking"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
