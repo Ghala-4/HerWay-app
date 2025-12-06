@@ -2,23 +2,26 @@ package com.example.herway3;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.InputType;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.database.DatabaseReference;
-import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.firestore.FirebaseFirestore;
 
 public class DriverSignInActivity extends AppCompatActivity {
 
     private EditText etDriverEmail, etDriverPassword;
     private Button btnDriverLogin;
+    private ImageButton btnToggleDriverPassword;
+    private boolean isPasswordVisible = false;
 
     FirebaseAuth auth;
-    DatabaseReference driversRef;
+    FirebaseFirestore firestore;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -28,52 +31,81 @@ public class DriverSignInActivity extends AppCompatActivity {
         etDriverEmail = findViewById(R.id.etDriverUsername);
         etDriverPassword = findViewById(R.id.etDriverPassword);
         btnDriverLogin = findViewById(R.id.btnDriverLogin);
+        btnToggleDriverPassword = findViewById(R.id.btnToggleDriverPassword);
 
         auth = FirebaseAuth.getInstance();
-        driversRef = FirebaseDatabase.getInstance().getReference("drivers");
+        firestore = FirebaseFirestore.getInstance();
+
+        // إظهار/إخفاء كلمة المرور
+        btnToggleDriverPassword.setOnClickListener(v -> togglePasswordVisibility());
 
         // التحقق من تسجيل الدخول السابق
         if (auth.getCurrentUser() != null) {
             // التحقق من أن المستخدم سائق
             String uid = auth.getCurrentUser().getUid();
-            driversRef.child(uid).get().addOnSuccessListener(snapshot -> {
-                if (snapshot.exists()) {
-                    startActivity(new Intent(this, DriverDashboardActivity.class));
-                    finish();
-                }
-            });
+            firestore.collection("users").document(uid).get()
+                    .addOnSuccessListener(documentSnapshot -> {
+                        if (documentSnapshot.exists()) {
+                            String role = documentSnapshot.getString("role");
+                            if ("driver".equals(role)) {
+                                startActivity(new Intent(this, DriverDashboardActivity.class));
+                                finish();
+                            }
+                        }
+                    });
         }
 
         btnDriverLogin.setOnClickListener(v -> loginDriver());
     }
 
     private void loginDriver() {
-        String email = etDriverEmail.getText().toString().trim();
+        String input = etDriverEmail.getText().toString().trim();
         String password = etDriverPassword.getText().toString().trim();
 
-        if (email.isEmpty() || password.isEmpty()) {
+        if (input.isEmpty() || password.isEmpty()) {
             Toast.makeText(this, "Please fill in all fields", Toast.LENGTH_SHORT).show();
             return;
         }
 
+        // التحقق من أن المدخل بريد إلكتروني صحيح
+        boolean isEmail = android.util.Patterns.EMAIL_ADDRESS.matcher(input).matches();
+        
+        if (isEmail) {
+            // إذا كان بريد إلكتروني، استخدمه مباشرة
+            signInWithEmail(input, password);
+        } else {
+            // إذا كان اسم مستخدم، نطلب من المستخدم إدخال البريد الإلكتروني
+            Toast.makeText(this, "Please enter your email address to login", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void signInWithEmail(String email, String password) {
         // تسجيل دخول السائق عبر Firebase
         auth.signInWithEmailAndPassword(email, password)
                 .addOnSuccessListener(authResult -> {
                     String uid = auth.getCurrentUser().getUid();
 
-                    // التحقق من أن الحساب مسجل كسائق
-                    driversRef.child(uid).get().addOnSuccessListener(snapshot -> {
-                        if (snapshot.exists()) {
-                            Toast.makeText(this, "Driver Login Successful!", Toast.LENGTH_SHORT).show();
-                            startActivity(new Intent(this, DriverDashboardActivity.class));
-                            finish();
-                        } else {
-                            Toast.makeText(this, "This account is not registered as a driver!", Toast.LENGTH_LONG).show();
-                            auth.signOut(); // تسجيل الخروج لأن الحساب ليس سائق
-                        }
-                    }).addOnFailureListener(e -> {
-                        Toast.makeText(this, "Error checking driver status", Toast.LENGTH_SHORT).show();
-                    });
+                    // التحقق من أن الحساب مسجل كسائق في Firestore
+                    firestore.collection("users").document(uid).get()
+                            .addOnSuccessListener(documentSnapshot -> {
+                                if (documentSnapshot.exists()) {
+                                    String role = documentSnapshot.getString("role");
+                                    if ("driver".equals(role)) {
+                                        Toast.makeText(this, "Driver Login Successful!", Toast.LENGTH_SHORT).show();
+                                        startActivity(new Intent(this, DriverDashboardActivity.class));
+                                        finish();
+                                    } else {
+                                        Toast.makeText(this, "This account is not registered as a driver!", Toast.LENGTH_LONG).show();
+                                        auth.signOut(); // تسجيل الخروج لأن الحساب ليس سائق
+                                    }
+                                } else {
+                                    Toast.makeText(this, "This account is not registered as a driver!", Toast.LENGTH_LONG).show();
+                                    auth.signOut(); // تسجيل الخروج لأن الحساب غير موجود
+                                }
+                            })
+                            .addOnFailureListener(e -> {
+                                Toast.makeText(this, "Error checking driver status: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                            });
                 })
                 .addOnFailureListener(e -> {
                     String errorMessage = "Login Failed";
@@ -82,6 +114,8 @@ public class DriverSignInActivity extends AppCompatActivity {
                             e.getMessage().contains("wrong-password") ||
                             e.getMessage().contains("user-not-found")) {
                             errorMessage = "Invalid email or password";
+                        } else if (e.getMessage().contains("badly-formatted") || e.getMessage().contains("invalid-email")) {
+                            errorMessage = "Invalid email format";
                         } else if (e.getMessage().contains("network")) {
                             errorMessage = "Network error. Please check your connection";
                         } else {
@@ -90,5 +124,21 @@ public class DriverSignInActivity extends AppCompatActivity {
                     }
                     Toast.makeText(this, errorMessage, Toast.LENGTH_LONG).show();
                 });
+    }
+
+    private void togglePasswordVisibility() {
+        if (isPasswordVisible) {
+            // إخفاء كلمة المرور
+            etDriverPassword.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+            btnToggleDriverPassword.setImageResource(android.R.drawable.ic_menu_view);
+            isPasswordVisible = false;
+        } else {
+            // إظهار كلمة المرور
+            etDriverPassword.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
+            btnToggleDriverPassword.setImageResource(android.R.drawable.ic_menu_close_clear_cancel);
+            isPasswordVisible = true;
+        }
+        // نقل المؤشر إلى نهاية النص
+        etDriverPassword.setSelection(etDriverPassword.getText().length());
     }
 }

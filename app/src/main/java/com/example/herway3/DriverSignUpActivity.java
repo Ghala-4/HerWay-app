@@ -2,6 +2,7 @@ package com.example.herway3;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.InputType;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
@@ -12,8 +13,8 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.database.DatabaseReference;
-import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.Timestamp;
 
 import java.util.HashMap;
 
@@ -22,11 +23,12 @@ public class DriverSignUpActivity extends AppCompatActivity {
     EditText etDriverName, etDriverEmail, etDriverPhone, etDriverPassword,
             etCarModel, etPlateNumber, etPassengers, etDriverArea;
     Button btnCreateDriverAccount;
-    ImageButton btnBackDriver;
+    ImageButton btnBackDriver, btnToggleDriverPassword;
     ProgressBar progressCreateDriverAccount;
+    boolean isPasswordVisible = false;
 
     FirebaseAuth auth;
-    DatabaseReference driversRef;
+    FirebaseFirestore firestore;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -46,12 +48,16 @@ public class DriverSignUpActivity extends AppCompatActivity {
         btnCreateDriverAccount = findViewById(R.id.btnCreateDriverAccount);
         btnBackDriver          = findViewById(R.id.btnBackDriver);
         progressCreateDriverAccount = findViewById(R.id.progressCreateDriverAccount);
+        btnToggleDriverPassword = findViewById(R.id.btnToggleDriverPassword);
 
         auth = FirebaseAuth.getInstance();
-        driversRef = FirebaseDatabase.getInstance().getReference("drivers");
+        firestore = FirebaseFirestore.getInstance();
 
         // رجوع
         btnBackDriver.setOnClickListener(v -> finish());
+
+        // إظهار/إخفاء كلمة المرور
+        btnToggleDriverPassword.setOnClickListener(v -> togglePasswordVisibility());
 
         // إنشاء حساب درايفر
         btnCreateDriverAccount.setOnClickListener(v -> createDriver());
@@ -103,34 +109,40 @@ public class DriverSignUpActivity extends AppCompatActivity {
 
                     String uid = auth.getCurrentUser().getUid();
 
-                    // 2️⃣ تخزين بيانات السائق في Realtime Database
+                    // 2️⃣ تخزين بيانات السائق في Firestore collection "users" مع role = "driver"
                     HashMap<String, Object> driverData = new HashMap<>();
-                    driverData.put("driverId", uid);
-                    driverData.put("name", name);
+                    driverData.put("uid", uid);
+                    driverData.put("username", name); // استخدام username بدلاً من name للتوافق مع بنية users
+                    driverData.put("name", name); // حفظ name أيضاً للتوافق
                     driverData.put("email", email);
                     driverData.put("phone", phone);
                     driverData.put("carModel", carModel);
                     driverData.put("plateNumber", plate);
                     driverData.put("passengers", passengers);
                     driverData.put("area", area);
+                    driverData.put("neighborhood", area); // حفظ neighborhood أيضاً للتوافق
+                    driverData.put("role", "driver");
                     driverData.put("status", "active");
                     driverData.put("lat", 0);
                     driverData.put("lng", 0);
+                    driverData.put("createdAt", Timestamp.now());
 
-                    // حفظ البيانات في Database (بدون انتظار)
-                    driversRef.child(uid).setValue(driverData)
+                    // حفظ البيانات في Firestore collection "users"
+                    firestore.collection("users").document(uid)
+                            .set(driverData)
+                            .addOnSuccessListener(aVoid -> {
+                                // الانتقال إلى صفحة السائق مباشرة بعد إنشاء الحساب
+                                showLoading(false);
+                                Toast.makeText(this, "Driver account created successfully!", Toast.LENGTH_SHORT).show();
+                                Intent intent = new Intent(DriverSignUpActivity.this, DriverDashboardActivity.class);
+                                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                                startActivity(intent);
+                                finish();
+                            })
                             .addOnFailureListener(e -> {
-                                // في حالة فشل حفظ البيانات، نعرض رسالة تحذيرية فقط
+                                showLoading(false);
                                 Toast.makeText(this, "Account created but error saving driver data: " + e.getMessage(), Toast.LENGTH_LONG).show();
                             });
-
-                    // الانتقال إلى صفحة تسجيل الدخول مباشرة بعد إنشاء الحساب
-                    showLoading(false);
-                    Toast.makeText(this, "Driver account created successfully!", Toast.LENGTH_SHORT).show();
-                    Intent intent = new Intent(DriverSignUpActivity.this, LoginActivity.class);
-                    intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                    startActivity(intent);
-                    finish();
                 })
                 .addOnFailureListener(e -> {
                     showLoading(false);
@@ -165,5 +177,21 @@ public class DriverSignUpActivity extends AppCompatActivity {
             btnCreateDriverAccount.setEnabled(true);
             progressCreateDriverAccount.setVisibility(View.GONE);
         }
+    }
+
+    private void togglePasswordVisibility() {
+        if (isPasswordVisible) {
+            // إخفاء كلمة المرور
+            etDriverPassword.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+            btnToggleDriverPassword.setImageResource(android.R.drawable.ic_menu_view);
+            isPasswordVisible = false;
+        } else {
+            // إظهار كلمة المرور
+            etDriverPassword.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
+            btnToggleDriverPassword.setImageResource(android.R.drawable.ic_menu_close_clear_cancel);
+            isPasswordVisible = true;
+        }
+        // نقل المؤشر إلى نهاية النص
+        etDriverPassword.setSelection(etDriverPassword.getText().length());
     }
 }

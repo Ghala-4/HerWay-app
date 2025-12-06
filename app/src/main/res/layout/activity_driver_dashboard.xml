@@ -87,6 +87,16 @@
             android:layout_height="wrap_content"
             android:src="@drawable/ii"
             app:backgroundTint="#F681A4"
+            app:tint="@android:color/white"
+            android:layout_marginBottom="12dp" />
+
+        <!-- Sign Out (X) -->
+        <com.google.android.material.floatingactionbutton.FloatingActionButton
+            android:id="@+id/fabSignOut"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:src="@android:drawable/ic_menu_close_clear_cancel"
+            app:backgroundTint="#F681A4"
             app:tint="@android:color/white" />
     </LinearLayout>
 

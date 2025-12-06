@@ -11,18 +11,17 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.database.DatabaseReference;
-import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.firestore.FirebaseFirestore;
 
 public class DriverDashboardActivity extends AppCompatActivity {
 
     Button btnViewBookings, btnTrackTrips;
-    FloatingActionButton fabMenu, fabHelp, fabSafety, fabAbout;
+    FloatingActionButton fabMenu, fabHelp, fabSafety, fabAbout, fabSignOut;
     View fabMenuLayout;
     boolean isMenuOpen = false;
 
     FirebaseAuth auth;
-    DatabaseReference driversRef;
+    FirebaseFirestore firestore;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -30,7 +29,7 @@ public class DriverDashboardActivity extends AppCompatActivity {
         setContentView(R.layout.activity_driver_dashboard);
 
         auth = FirebaseAuth.getInstance();
-        driversRef = FirebaseDatabase.getInstance().getReference("drivers");
+        firestore = FirebaseFirestore.getInstance();
 
         // التحقق من تسجيل الدخول
         if (auth.getCurrentUser() == null) {
@@ -41,14 +40,26 @@ public class DriverDashboardActivity extends AppCompatActivity {
 
         // التحقق من أن المستخدم سائق
         String uid = auth.getCurrentUser().getUid();
-        driversRef.child(uid).get().addOnSuccessListener(snapshot -> {
-            if (!snapshot.exists()) {
-                Toast.makeText(this, "This account is not registered as a driver", Toast.LENGTH_LONG).show();
-                auth.signOut();
-                startActivity(new Intent(this, DriverSignInActivity.class));
-                finish();
-            }
-        });
+        firestore.collection("users").document(uid).get()
+                .addOnSuccessListener(documentSnapshot -> {
+                    if (!documentSnapshot.exists()) {
+                        Toast.makeText(this, "This account is not registered as a driver", Toast.LENGTH_LONG).show();
+                        auth.signOut();
+                        startActivity(new Intent(this, DriverSignInActivity.class));
+                        finish();
+                    } else {
+                        String role = documentSnapshot.getString("role");
+                        if (!"driver".equals(role)) {
+                            Toast.makeText(this, "This account is not registered as a driver", Toast.LENGTH_LONG).show();
+                            auth.signOut();
+                            startActivity(new Intent(this, DriverSignInActivity.class));
+                            finish();
+                        }
+                    }
+                })
+                .addOnFailureListener(e -> {
+                    Toast.makeText(this, "Error checking driver status: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                });
 
         btnViewBookings = findViewById(R.id.btnViewBookings);
         btnTrackTrips = findViewById(R.id.btnTrackTrips);
@@ -57,6 +68,7 @@ public class DriverDashboardActivity extends AppCompatActivity {
         fabHelp = findViewById(R.id.fabHelp);
         fabSafety = findViewById(R.id.fabSafety);
         fabAbout = findViewById(R.id.fabAbout);
+        fabSignOut = findViewById(R.id.fabSignOut);
         fabMenuLayout = findViewById(R.id.fabMenuLayout);
 
         btnViewBookings.setOnClickListener(v ->
@@ -85,6 +97,14 @@ public class DriverDashboardActivity extends AppCompatActivity {
         fabAbout.setOnClickListener(v -> {
             startActivity(new Intent(this, AboutApp.class));
             closeMenu();
+        });
+
+        fabSignOut.setOnClickListener(v -> {
+            // الانتقال إلى صفحة Splash Screen
+            Intent intent = new Intent(this, SplashActivity.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(intent);
+            finish();
         });
     }
 

@@ -24,7 +24,7 @@ public class SignUpActivity extends AppCompatActivity {
     EditText etUsername, etEmail, etPassword, etNeighborhood;
     Button btnCreateAccount;
     ProgressBar progressCreateAccount;
-    ImageButton btnTogglePassword;
+    ImageButton btnTogglePassword, btnBack;
     boolean isPasswordVisible = false;
 
     FirebaseAuth auth;
@@ -42,9 +42,13 @@ public class SignUpActivity extends AppCompatActivity {
         btnCreateAccount = findViewById(R.id.btnCreateAccount);
         progressCreateAccount = findViewById(R.id.progressCreateAccount);
         btnTogglePassword = findViewById(R.id.btnTogglePassword);
+        btnBack = findViewById(R.id.btnBack);
 
         auth = FirebaseAuth.getInstance();
         firestore = FirebaseFirestore.getInstance();
+
+        // زر الرجوع
+        btnBack.setOnClickListener(v -> finish());
 
         // إظهار/إخفاء كلمة المرور
         btnTogglePassword.setOnClickListener(v -> togglePasswordVisibility());
@@ -149,4 +153,19 @@ public class SignUpActivity extends AppCompatActivity {
         }
     }
 
- 
+    private void togglePasswordVisibility() {
+        if (isPasswordVisible) {
+            // إخفاء كلمة المرور
+            etPassword.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+            btnTogglePassword.setImageResource(android.R.drawable.ic_menu_view);
+            isPasswordVisible = false;
+        } else {
+            // إظهار كلمة المرور
+            etPassword.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
+            btnTogglePassword.setImageResource(android.R.drawable.ic_menu_close_clear_cancel);
+            isPasswordVisible = true;
+        }
+        // نقل المؤشر إلى نهاية النص
+        etPassword.setSelection(etPassword.getText().length());
+    }
+}
