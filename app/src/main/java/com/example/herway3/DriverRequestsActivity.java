@@ -149,108 +149,19 @@ public class DriverRequestsActivity extends AppCompatActivity implements Booking
                 bookingsList.clear();
             }
 
+            // جلب جميع الطلبات المتاحة لجميع السائقين
+            // جميع الطلبات بـ status = "pending_driver" (حتى لو قبلها سائق - يبقى status = "pending_driver")
             firestore.collection("bookings")
-                    .whereEqualTo("driverId", driverId)
+                    .whereEqualTo("status", "pending_driver")
                     .get()
-                    .addOnSuccessListener(queryDocumentSnapshots -> {
-                        try {
-                            if (progressBar != null) {
-                                progressBar.setVisibility(View.GONE);
-                            }
-                            if (bookingsList != null) {
-                                bookingsList.clear();
-                            }
-                            
-                            if (queryDocumentSnapshots.isEmpty()) {
-                                if (tvNoBookings != null) {
-                                    tvNoBookings.setVisibility(View.VISIBLE);
-                                }
-                                if (recyclerViewBookings != null) {
-                                    recyclerViewBookings.setVisibility(View.GONE);
-                                }
-                            } else {
-                                if (bookingsList != null) {
-                                    for (QueryDocumentSnapshot document : queryDocumentSnapshots) {
-                                        try {
-                                            String bookingId = document.getId();
-                                            String userId = document.getString("userId");
-                                            String destination = document.getString("destination");
-                                            String date = document.getString("date");
-                                            
-                                            // إذا لم يكن هناك تاريخ، استخدم createdAt
-                                            if (date == null || date.isEmpty()) {
-                                                com.google.firebase.Timestamp createdAt = document.getTimestamp("createdAt");
-                                                if (createdAt != null) {
-                                                    java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("dd/MM/yyyy hh:mm a", java.util.Locale.ENGLISH);
-                                                    date = sdf.format(createdAt.toDate());
-                                                }
-                                            }
-                                            
-                                            String status = document.getString("status");
-                                            Boolean driverAccepted = document.getBoolean("driverAccepted");
-                                            
-                                            // التحقق من عدم وجود الطلب مسبقاً في القائمة
-                                            boolean exists = false;
-                                            if (bookingId != null) {
-                                                for (Booking existingBooking : bookingsList) {
-                                                    if (existingBooking.getBookingId() != null && existingBooking.getBookingId().equals(bookingId)) {
-                                                        exists = true;
-                                                        break;
-                                                    }
-                                                }
-                                            }
-                                            
-                                            if (status != null && (status.equals("pending_driver") || status.equals("pending_user")) && !exists) {
-                                                bookingsList.add(new Booking(
-                                                    bookingId != null ? bookingId : "",
-                                                    userId != null ? userId : "",
-                                                    driverId,
-                                                    destination != null ? destination : "",
-                                                    date != null ? date : "",
-                                                    status,
-                                                    driverAccepted != null ? driverAccepted : false
-                                                ));
-                                            }
-                                        } catch (Exception e) {
-                                            e.printStackTrace();
-                                        }
-                                    }
-                                    if (adapter != null) {
-                                        adapter.notifyDataSetChanged();
-                                    }
-                                }
-                                
-                                // التحقق من أن القائمة فارغة بعد التصفية
-                                if (bookingsList != null && bookingsList.isEmpty()) {
-                                    if (tvNoBookings != null) {
-                                        tvNoBookings.setVisibility(View.VISIBLE);
-                                    }
-                                    if (recyclerViewBookings != null) {
-                                        recyclerViewBookings.setVisibility(View.GONE);
-                                    }
-                                } else {
-                                    if (tvNoBookings != null) {
-                                        tvNoBookings.setVisibility(View.GONE);
-                                    }
-                                    if (recyclerViewBookings != null) {
-                                        recyclerViewBookings.setVisibility(View.VISIBLE);
-                                    }
-                                }
-                            }
-                        } catch (Exception e) {
-                            e.printStackTrace();
-                            if (progressBar != null) {
-                                progressBar.setVisibility(View.GONE);
-                            }
-                            Toast.makeText(this, "Error processing bookings: " + e.getMessage(), Toast.LENGTH_SHORT).show();
-                        }
+                    .addOnSuccessListener(pendingDriverSnapshots -> {
+                        processBookings(pendingDriverSnapshots, driverId);
                     })
                     .addOnFailureListener(e -> {
                         if (progressBar != null) {
                             progressBar.setVisibility(View.GONE);
                         }
                         Toast.makeText(this, "Error loading bookings: " + e.getMessage(), Toast.LENGTH_SHORT).show();
-                        e.printStackTrace();
                     });
         } catch (Exception e) {
             e.printStackTrace();
@@ -258,6 +169,102 @@ public class DriverRequestsActivity extends AppCompatActivity implements Booking
                 progressBar.setVisibility(View.GONE);
             }
             Toast.makeText(this, "Error: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void processBookings(com.google.firebase.firestore.QuerySnapshot pendingDriverSnapshots,
+                                  String driverId) {
+        try {
+            if (progressBar != null) {
+                progressBar.setVisibility(View.GONE);
+            }
+            if (bookingsList != null) {
+                bookingsList.clear();
+            }
+            
+            // معالجة الطلبات المتاحة (pending_driver) - جميعها مرئية لجميع السائقين
+            if (pendingDriverSnapshots != null && !pendingDriverSnapshots.isEmpty()) {
+                for (QueryDocumentSnapshot document : pendingDriverSnapshots) {
+                    try {
+                        String bookingId = document.getId();
+                        String userId = document.getString("userId");
+                        String docDriverId = document.getString("driverId");
+                        String destination = document.getString("destination");
+                        String date = document.getString("date");
+                        String selectedDriverId = document.getString("selectedDriverId");
+                        
+                        // إذا لم يكن هناك تاريخ، استخدم createdAt
+                        if (date == null || date.isEmpty()) {
+                            com.google.firebase.Timestamp createdAt = document.getTimestamp("createdAt");
+                            if (createdAt != null) {
+                                java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("dd/MM/yyyy hh:mm a", java.util.Locale.ENGLISH);
+                                date = sdf.format(createdAt.toDate());
+                            }
+                        }
+                        
+                        String status = document.getString("status");
+                        
+                        // التحقق من عدم وجود الطلب مسبقاً
+                        boolean exists = false;
+                        if (bookingId != null && bookingsList != null) {
+                            for (Booking existingBooking : bookingsList) {
+                                if (existingBooking.getBookingId() != null && existingBooking.getBookingId().equals(bookingId)) {
+                                    exists = true;
+                                    break;
+                                }
+                            }
+                        }
+                        
+                        // عرض جميع الطلبات بـ status = "pending_driver" (حتى لو قبلها سائق)
+                        // لأن driverId يبقى null حتى يقبل المستخدم
+                        if (status != null && status.equals("pending_driver") && 
+                            (docDriverId == null || docDriverId.isEmpty()) && !exists) {
+                            Boolean driverAccepted = document.getBoolean("driverAccepted");
+                            if (bookingsList != null) {
+                                bookingsList.add(new Booking(
+                                    bookingId != null ? bookingId : "",
+                                    userId != null ? userId : "",
+                                    selectedDriverId, // قد يكون null أو يكون للسائق الحالي أو لسائق آخر
+                                    destination != null ? destination : "",
+                                    date != null ? date : "",
+                                    status,
+                                    driverAccepted != null ? driverAccepted : false
+                                ));
+                            }
+                        }
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                    }
+                }
+            }
+            
+            // تحديث الواجهة
+            if (adapter != null && bookingsList != null) {
+                adapter.notifyDataSetChanged();
+            }
+            
+            // التحقق من أن القائمة فارغة بعد التصفية
+            if (bookingsList == null || bookingsList.isEmpty()) {
+                if (tvNoBookings != null) {
+                    tvNoBookings.setVisibility(View.VISIBLE);
+                }
+                if (recyclerViewBookings != null) {
+                    recyclerViewBookings.setVisibility(View.GONE);
+                }
+            } else {
+                if (tvNoBookings != null) {
+                    tvNoBookings.setVisibility(View.GONE);
+                }
+                if (recyclerViewBookings != null) {
+                    recyclerViewBookings.setVisibility(View.VISIBLE);
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            if (progressBar != null) {
+                progressBar.setVisibility(View.GONE);
+            }
+            Toast.makeText(this, "Error processing bookings: " + e.getMessage(), Toast.LENGTH_SHORT).show();
         }
     }
 

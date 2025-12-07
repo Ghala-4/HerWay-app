@@ -227,19 +227,58 @@ public class PreviousRequestsActivity extends AppCompatActivity implements Booki
         // عرض تفاصيل الطلب السابق وإمكانية التقييم إذا كان مكتمل
         if (status != null && (status.equals("accepted") || status.equals("completed"))) {
             if (userType.equals("user")) {
-                // إمكانية التقييم للمستخدم
-                // تحميل اسم السائق
-                firestore.collection("users").document(booking.getDriverId()).get()
-                        .addOnSuccessListener(documentSnapshot -> {
-                            if (documentSnapshot.exists()) {
-                                String driverName = documentSnapshot.getString("name");
-                                Intent intent = new Intent(this, RateDriverActivity.class);
-                                intent.putExtra("driverId", booking.getDriverId());
-                                intent.putExtra("driverName", driverName != null ? driverName : "Driver");
-                                intent.putExtra("bookingId", booking.getBookingId());
-                                startActivity(intent);
-                            }
-                        });
+                // التحقق من وجود تقييم لهذا الطلب قبل فتح صفحة التقييم
+                String bookingId = booking.getBookingId();
+                String userId = auth.getCurrentUser() != null ? auth.getCurrentUser().getUid() : null;
+                
+                if (bookingId != null && userId != null) {
+                    // البحث عن تقييم لهذا الـ bookingId و userId
+                    firestore.collection("ratings")
+                            .whereEqualTo("bookingId", bookingId)
+                            .whereEqualTo("userId", userId)
+                            .get()
+                            .addOnSuccessListener(queryDocumentSnapshots -> {
+                                if (!queryDocumentSnapshots.isEmpty()) {
+                                    // يوجد تقييم بالفعل
+                                    Toast.makeText(this, "You have already rated this driver", Toast.LENGTH_SHORT).show();
+                                } else {
+                                    // لا يوجد تقييم، يمكن فتح صفحة التقييم
+                                    // تحميل اسم السائق
+                                    firestore.collection("users").document(booking.getDriverId()).get()
+                                            .addOnSuccessListener(documentSnapshot -> {
+                                                if (documentSnapshot.exists()) {
+                                                    String driverName = documentSnapshot.getString("name");
+                                                    Intent intent = new Intent(this, RateDriverActivity.class);
+                                                    intent.putExtra("driverId", booking.getDriverId());
+                                                    intent.putExtra("driverName", driverName != null ? driverName : "Driver");
+                                                    intent.putExtra("bookingId", booking.getBookingId());
+                                                    startActivity(intent);
+                                                } else {
+                                                    Toast.makeText(this, "Driver information not found", Toast.LENGTH_SHORT).show();
+                                                }
+                                            })
+                                            .addOnFailureListener(e -> {
+                                                Toast.makeText(this, "Error loading driver info: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                                            });
+                                }
+                            })
+                            .addOnFailureListener(e -> {
+                                // في حالة الخطأ، يمكن فتح صفحة التقييم (لنكون آمنين)
+                                firestore.collection("users").document(booking.getDriverId()).get()
+                                        .addOnSuccessListener(documentSnapshot -> {
+                                            if (documentSnapshot.exists()) {
+                                                String driverName = documentSnapshot.getString("name");
+                                                Intent intent = new Intent(this, RateDriverActivity.class);
+                                                intent.putExtra("driverId", booking.getDriverId());
+                                                intent.putExtra("driverName", driverName != null ? driverName : "Driver");
+                                                intent.putExtra("bookingId", booking.getBookingId());
+                                                startActivity(intent);
+                                            }
+                                        });
+                            });
+                } else {
+                    Toast.makeText(this, "Invalid booking or user information", Toast.LENGTH_SHORT).show();
+                }
             } else {
                 // للسائق، يمكن عرض تفاصيل الطلب فقط
                 Toast.makeText(this, "Request status: " + status, Toast.LENGTH_SHORT).show();

@@ -109,17 +109,25 @@ public class UserReviewDriverActivity extends AppCompatActivity {
                                 
                                 if (driverAccepted != null && driverAccepted) {
                                     // السائق قبل والمستخدم يقبل الآن = يتم العقد
-                                    firestore.collection("bookings").document(bookingId)
-                                            .update("userAccepted", true, 
-                                                    "status", "accepted",
-                                                    "confirmedAt", Timestamp.now())
-                                            .addOnSuccessListener(aVoid -> {
-                                                Toast.makeText(this, "✅ Contract confirmed! Both parties agreed.", Toast.LENGTH_LONG).show();
-                                                finish();
-                                            })
-                                            .addOnFailureListener(e -> {
-                                                Toast.makeText(this, "Error: " + e.getMessage(), Toast.LENGTH_SHORT).show();
-                                            });
+                                    // هنا فقط نضع driverId ونغير status إلى "accepted" ليختفي من باقي السائقين
+                                    String selectedDriverId = documentSnapshot.getString("selectedDriverId");
+                                    
+                                    if (selectedDriverId != null && !selectedDriverId.isEmpty()) {
+                                        firestore.collection("bookings").document(bookingId)
+                                                .update("userAccepted", true,
+                                                        "driverId", selectedDriverId, // نقل selectedDriverId إلى driverId
+                                                        "status", "accepted",
+                                                        "confirmedAt", Timestamp.now())
+                                                .addOnSuccessListener(aVoid -> {
+                                                    Toast.makeText(this, "✅ Contract confirmed! Both parties agreed.", Toast.LENGTH_LONG).show();
+                                                    finish();
+                                                })
+                                                .addOnFailureListener(e -> {
+                                                    Toast.makeText(this, "Error: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                                                });
+                                    } else {
+                                        Toast.makeText(this, "Driver information not found", Toast.LENGTH_SHORT).show();
+                                    }
                                 } else {
                                     Toast.makeText(this, "Driver has not accepted yet", Toast.LENGTH_SHORT).show();
                                 }
@@ -133,10 +141,14 @@ public class UserReviewDriverActivity extends AppCompatActivity {
 
         btnReject.setOnClickListener(v -> {
             if (bookingId != null) {
+                // عند رفض المستخدم، نعيد الطلب ليصبح متاحاً لجميع السائقين مرة أخرى
                 firestore.collection("bookings").document(bookingId)
-                        .update("status", "rejected", "userAccepted", false)
+                        .update("status", "pending_driver", 
+                                "userAccepted", false,
+                                "driverAccepted", false,
+                                "selectedDriverId", null) // إزالة selectedDriverId لإتاحة الطلب مرة أخرى
                         .addOnSuccessListener(aVoid -> {
-                            Toast.makeText(this, "Booking rejected", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(this, "Booking rejected. Request is now available for all drivers.", Toast.LENGTH_LONG).show();
                             finish();
                         })
                         .addOnFailureListener(e -> {

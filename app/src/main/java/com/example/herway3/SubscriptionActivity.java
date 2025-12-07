@@ -22,9 +22,7 @@ public class SubscriptionActivity extends AppCompatActivity {
 
     EditText etPickupLocation, etDestination, etTripInfo;
     Spinner spinnerSubscriptionType;
-    View btnSelectDriver, btnConfirm;
-    TextView tvSelectedDriver;
-    String selectedDriverId, selectedDriverName;
+    View btnConfirm;
     FirebaseAuth auth;
     FirebaseFirestore firestore;
 
@@ -44,21 +42,13 @@ public class SubscriptionActivity extends AppCompatActivity {
         etDestination = findViewById(R.id.etDestination);
         etTripInfo = findViewById(R.id.etTripInfo);
         spinnerSubscriptionType = findViewById(R.id.spinnerSubscriptionType);
-        btnSelectDriver = findViewById(R.id.btnSelectDriver);
         btnConfirm = findViewById(R.id.btnConfirmBooking);
-        tvSelectedDriver = findViewById(R.id.tvSelectedDriver);
 
         // إعداد Spinner لنوع الاشتراك
         String[] subscriptionTypes = {"Weekly", "Monthly", "Annual"};
         ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, subscriptionTypes);
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spinnerSubscriptionType.setAdapter(adapter);
-
-        // اختيار السائق
-        btnSelectDriver.setOnClickListener(v -> {
-            Intent intent = new Intent(SubscriptionActivity.this, SelectDriverForBookingActivity.class);
-            startActivityForResult(intent, 100);
-        });
 
         btnConfirm.setOnClickListener(v -> {
             String pickupLocation = etPickupLocation.getText().toString().trim();
@@ -71,17 +61,12 @@ public class SubscriptionActivity extends AppCompatActivity {
                 return;
             }
 
-            if (selectedDriverId == null || selectedDriverId.isEmpty()) {
-                Toast.makeText(this, "Please select a driver", Toast.LENGTH_SHORT).show();
-                return;
-            }
-
             if (auth.getCurrentUser() == null) {
                 Toast.makeText(this, "Please login first", Toast.LENGTH_SHORT).show();
                 return;
             }
 
-            // إنشاء طلب حجز في Firestore
+            // إنشاء طلب حجز في Firestore - بدون driverId (يظهر لجميع السائقين)
             String userId = auth.getCurrentUser().getUid();
             
             // إنشاء تاريخ ووقت بصيغة dd/MM/yyyy hh:mm a (AM/PM)
@@ -90,14 +75,13 @@ public class SubscriptionActivity extends AppCompatActivity {
             
             HashMap<String, Object> booking = new HashMap<>();
             booking.put("userId", userId);
-            booking.put("driverId", selectedDriverId);
-            booking.put("driverName", selectedDriverName);
+            // لا نضع driverId - سيظهر الطلب لجميع السائقين
             booking.put("pickupLocation", pickupLocation);
             booking.put("destination", dest);
             booking.put("subscriptionType", subscriptionType);
             booking.put("tripInfo", tripInfo);
             booking.put("date", currentDate); // تاريخ إنشاء الطلب
-            booking.put("status", "pending_driver"); // في انتظار موافقة السائق
+            booking.put("status", "pending_driver"); // في انتظار موافقة السائق الأول
             booking.put("driverAccepted", false);
             booking.put("userAccepted", false);
             booking.put("createdAt", Timestamp.now());
@@ -105,25 +89,13 @@ public class SubscriptionActivity extends AppCompatActivity {
             firestore.collection("bookings")
                     .add(booking)
                     .addOnSuccessListener(documentReference -> {
-                        Toast.makeText(this, "Booking request sent to driver!", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, "Booking request sent! All drivers can see it.", Toast.LENGTH_SHORT).show();
                         finish();
                     })
                     .addOnFailureListener(e -> {
                         Toast.makeText(this, "Error creating booking: " + e.getMessage(), Toast.LENGTH_LONG).show();
                     });
         });
-    }
-
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == 100 && resultCode == RESULT_OK) {
-            selectedDriverId = data.getStringExtra("driverId");
-            selectedDriverName = data.getStringExtra("driverName");
-            if (tvSelectedDriver != null) {
-                tvSelectedDriver.setText("Selected: " + selectedDriverName);
-            }
-        }
     }
 }
 

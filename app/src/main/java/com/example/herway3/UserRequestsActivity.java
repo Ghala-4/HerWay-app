@@ -115,6 +115,7 @@ public class UserRequestsActivity extends AppCompatActivity implements BookingAd
                         for (QueryDocumentSnapshot document : queryDocumentSnapshots) {
                             String bookingId = document.getId();
                             String driverId = document.getString("driverId");
+                            String selectedDriverId = document.getString("selectedDriverId");
                             String destination = document.getString("destination");
                             String date = document.getString("date");
                             
@@ -144,9 +145,11 @@ public class UserRequestsActivity extends AppCompatActivity implements BookingAd
                                 }
                             }
                             
-                            // عرض الطلبات المعلقة فقط (pending_driver أو pending_user)
-                            if (status != null && !exists && (status.equals("pending_driver") || status.equals("pending_user"))) {
-                                bookingsList.add(new DriverRequestsActivity.Booking(bookingId, userId, driverId, destination, date, status, driverAccepted != null ? driverAccepted : false));
+                            // عرض الطلبات المعلقة فقط (pending_driver - حتى لو قبلها سائق)
+                            if (status != null && !exists && status.equals("pending_driver")) {
+                                // استخدام selectedDriverId إذا كان موجوداً، وإلا driverId (null)
+                                String actualDriverId = (selectedDriverId != null && !selectedDriverId.isEmpty()) ? selectedDriverId : driverId;
+                                bookingsList.add(new DriverRequestsActivity.Booking(bookingId, userId, actualDriverId, destination, date, status, driverAccepted != null ? driverAccepted : false));
                             }
                         }
                         
@@ -177,35 +180,36 @@ public class UserRequestsActivity extends AppCompatActivity implements BookingAd
     public void onBookingClick(DriverRequestsActivity.Booking booking) {
         String status = booking.getStatus();
         
-        // إذا كان status = "pending_driver"، لا تفتح صفحة، فقط أظهر رسالة
-        if (status != null && status.equals("pending_driver")) {
-            Toast.makeText(this, "Waiting for driver to accept the request", Toast.LENGTH_SHORT).show();
-            return;
-        }
-        
-        // إذا كان status = "pending_user"، افتح صفحة المراجعة مع الأزرار
-        if (status != null && status.equals("pending_user")) {
-            // تحميل معلومات إضافية من Firestore
-            firestore.collection("bookings").document(booking.getBookingId()).get()
-                    .addOnSuccessListener(documentSnapshot -> {
-                        if (documentSnapshot.exists()) {
-                            String pickupLocation = documentSnapshot.getString("pickupLocation");
-                            String subscriptionType = documentSnapshot.getString("subscriptionType");
-                            
+        // تحميل معلومات إضافية من Firestore للتحقق من selectedDriverId
+        firestore.collection("bookings").document(booking.getBookingId()).get()
+                .addOnSuccessListener(documentSnapshot -> {
+                    if (documentSnapshot.exists()) {
+                        String pickupLocation = documentSnapshot.getString("pickupLocation");
+                        String subscriptionType = documentSnapshot.getString("subscriptionType");
+                        String selectedDriverId = documentSnapshot.getString("selectedDriverId");
+                        Boolean driverAccepted = documentSnapshot.getBoolean("driverAccepted");
+                        
+                        // إذا كان هناك selectedDriverId و driverAccepted = true، يعني السائق قبل
+                        if (selectedDriverId != null && !selectedDriverId.isEmpty() && 
+                            driverAccepted != null && driverAccepted) {
+                            // السائق قبل - افتح صفحة المراجعة مع الأزرار
                             Intent intent = new Intent(this, UserReviewDriverActivity.class);
                             intent.putExtra("bookingId", booking.getBookingId());
-                            intent.putExtra("driverId", booking.getDriverId());
+                            intent.putExtra("driverId", selectedDriverId);
                             intent.putExtra("pickupLocation", pickupLocation != null ? pickupLocation : "");
                             intent.putExtra("destination", booking.getDestination());
                             intent.putExtra("subscriptionType", subscriptionType != null ? subscriptionType : "");
-                            intent.putExtra("status", status);
+                            intent.putExtra("status", "pending_user"); // نرسل pending_user للصفحة
                             startActivity(intent);
+                        } else {
+                            // لا يوجد سائق قبل بعد
+                            Toast.makeText(this, "Waiting for driver to accept the request", Toast.LENGTH_SHORT).show();
                         }
-                    });
-        } else {
-            // للحالات الأخرى (accepted, rejected, completed)، يمكن عرض التفاصيل فقط
-            Toast.makeText(this, "This request is already " + (status != null ? status : "processed"), Toast.LENGTH_SHORT).show();
-        }
+                    }
+                })
+                .addOnFailureListener(e -> {
+                    Toast.makeText(this, "Error loading booking: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                });
     }
 
     @Override

@@ -18,7 +18,7 @@ public class DriverReviewRequestActivity extends AppCompatActivity {
     View btnAccept, btnReject;
     FirebaseFirestore firestore;
     FirebaseAuth auth;
-    String bookingId, userId;
+    String bookingId, userId, driverId;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -27,6 +27,11 @@ public class DriverReviewRequestActivity extends AppCompatActivity {
 
         firestore = FirebaseFirestore.getInstance();
         auth = FirebaseAuth.getInstance();
+
+        // الحصول على driverId للسائق الحالي
+        if (auth.getCurrentUser() != null) {
+            driverId = auth.getCurrentUser().getUid();
+        }
 
         Intent intent = getIntent();
         bookingId = intent.getStringExtra("bookingId");
@@ -84,15 +89,41 @@ public class DriverReviewRequestActivity extends AppCompatActivity {
         }
 
         btnAccept.setOnClickListener(v -> {
-            if (bookingId != null) {
-                firestore.collection("bookings").document(bookingId)
-                        .update("driverAccepted", true, "status", "pending_user")
-                        .addOnSuccessListener(aVoid -> {
-                            Toast.makeText(this, "Request accepted! Waiting for user approval.", Toast.LENGTH_SHORT).show();
-                            finish();
+            if (bookingId != null && driverId != null) {
+                // التحقق أولاً من أن الطلب لا يزال متاحاً (بدون driverId)
+                firestore.collection("bookings").document(bookingId).get()
+                        .addOnSuccessListener(documentSnapshot -> {
+                            if (documentSnapshot.exists()) {
+                                String existingDriverId = documentSnapshot.getString("driverId");
+                                String status = documentSnapshot.getString("status");
+                                
+                                // التحقق من أن الطلب لا يزال متاحاً
+                                if ((existingDriverId == null || existingDriverId.isEmpty()) && 
+                                    status != null && status.equals("pending_driver")) {
+                                    // الطلب متاح - نضع selectedDriverId (بدون تغيير status)
+                                    // نبقي status = "pending_driver" حتى يبقى الطلب مرئياً لجميع السائقين حتى يقبل المستخدم
+                                    firestore.collection("bookings").document(bookingId)
+                                            .update("selectedDriverId", driverId,
+                                                    "driverAccepted", true)
+                                            // لا نغير status هنا - يبقى "pending_driver"
+                                            .addOnSuccessListener(aVoid -> {
+                                                Toast.makeText(this, "Request accepted! Waiting for user approval.", Toast.LENGTH_SHORT).show();
+                                                finish();
+                                            })
+                                            .addOnFailureListener(e -> {
+                                                Toast.makeText(this, "Error accepting request: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                                            });
+                                } else {
+                                    // الطلب تم قبوله بالفعل من سائق آخر
+                                    Toast.makeText(this, "This request has already been accepted by another driver", Toast.LENGTH_LONG).show();
+                                    finish();
+                                }
+                            } else {
+                                Toast.makeText(this, "Request not found", Toast.LENGTH_SHORT).show();
+                            }
                         })
                         .addOnFailureListener(e -> {
-                            Toast.makeText(this, "Error: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                            Toast.makeText(this, "Error checking request: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                         });
             }
         });

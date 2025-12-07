@@ -136,6 +136,10 @@
             android:name=".AllUserRequestsActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".SelectBookingToTrackActivity"
+            android:exported="false" />
+
     </application>
 
 </manifest>
