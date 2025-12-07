@@ -105,24 +105,8 @@ public class DriverSignUpActivity extends AppCompatActivity {
         // إظهار دائرة التحميل وإخفاء النص
         showLoading(true);
 
-        // التحقق من أن اسم السائق فريد (Unique)
-        firestore.collection("users")
-                .whereEqualTo("name", name)
-                .limit(1)
-                .get()
-                .addOnSuccessListener(queryDocumentSnapshots -> {
-                    if (!queryDocumentSnapshots.isEmpty()) {
-                        showLoading(false);
-                        Toast.makeText(this, "This driver name is already taken. Please choose another one.", Toast.LENGTH_LONG).show();
-                    } else {
-                        // اسم السائق متاح، متابعة إنشاء الحساب
-                        createDriverAccount(name, email, phone, password, carModel, plate, passengers, area);
-                    }
-                })
-                .addOnFailureListener(e -> {
-                    showLoading(false);
-                    Toast.makeText(this, "Error checking driver name: " + e.getMessage(), Toast.LENGTH_SHORT).show();
-                });
+        // إنشاء الحساب مباشرة (التحقق من اسم السائق سيحدث بعد المصادقة)
+        createDriverAccount(name, email, phone, password, carModel, plate, passengers, area);
     }
 
     private void createDriverAccount(String name, String email, String phone, String password, 
@@ -133,39 +117,28 @@ public class DriverSignUpActivity extends AppCompatActivity {
 
                     String uid = auth.getCurrentUser().getUid();
 
-                    // 2️⃣ تخزين بيانات السائق في Firestore collection "users" مع role = "driver"
-                    HashMap<String, Object> driverData = new HashMap<>();
-                    driverData.put("uid", uid);
-                    driverData.put("username", name); // استخدام username للتوافق مع بنية users
-                    driverData.put("name", name); // حفظ name للتحقق من التفرد
-                    driverData.put("email", email);
-                    driverData.put("phone", phone);
-                    driverData.put("carModel", carModel);
-                    driverData.put("plateNumber", plate);
-                    driverData.put("passengers", passengers);
-                    driverData.put("area", area);
-                    driverData.put("neighborhood", area); // حفظ neighborhood أيضاً للتوافق
-                    driverData.put("role", "driver");
-                    driverData.put("status", "active");
-                    driverData.put("lat", 0);
-                    driverData.put("lng", 0);
-                    driverData.put("createdAt", Timestamp.now());
-
-                    // حفظ البيانات في Firestore collection "users"
-                    firestore.collection("users").document(uid)
-                            .set(driverData)
-                            .addOnSuccessListener(aVoid -> {
-                                // الانتقال إلى صفحة السائق مباشرة بعد إنشاء الحساب
-                                showLoading(false);
-                                Toast.makeText(this, "Driver account created successfully!", Toast.LENGTH_SHORT).show();
-                                Intent intent = new Intent(DriverSignUpActivity.this, DriverDashboardActivity.class);
-                                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                                startActivity(intent);
-                                finish();
+                    // التحقق من أن اسم السائق فريد بعد المصادقة
+                    firestore.collection("users")
+                            .whereEqualTo("name", name)
+                            .limit(1)
+                            .get()
+                            .addOnSuccessListener(queryDocumentSnapshots -> {
+                                if (!queryDocumentSnapshots.isEmpty()) {
+                                    // اسم السائق مستخدم، حذف الحساب وإظهار رسالة خطأ
+                                    auth.getCurrentUser().delete()
+                                            .addOnCompleteListener(deleteTask -> {
+                                                showLoading(false);
+                                                auth.signOut();
+                                                Toast.makeText(this, "This driver name is already taken. Please choose another one.", Toast.LENGTH_LONG).show();
+                                            });
+                                } else {
+                                    // اسم السائق متاح، حفظ البيانات
+                                    saveDriverData(uid, name, email, phone, carModel, plate, passengers, area);
+                                }
                             })
                             .addOnFailureListener(e -> {
-                                showLoading(false);
-                                Toast.makeText(this, "Account created but error saving driver data: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                                // في حالة فشل التحقق، نتابع حفظ البيانات (لتجنب حذف الحساب)
+                                saveDriverData(uid, name, email, phone, carModel, plate, passengers, area);
                             });
                 })
                 .addOnFailureListener(e -> {
@@ -188,6 +161,44 @@ public class DriverSignUpActivity extends AppCompatActivity {
                     }
                     
                     Toast.makeText(this, errorMessage, Toast.LENGTH_LONG).show();
+                });
+    }
+
+    private void saveDriverData(String uid, String name, String email, String phone, 
+                                String carModel, String plate, int passengers, String area) {
+        // 2️⃣ تخزين بيانات السائق في Firestore collection "users" مع role = "driver"
+        HashMap<String, Object> driverData = new HashMap<>();
+        driverData.put("uid", uid);
+        driverData.put("username", name); // استخدام username للتوافق مع بنية users
+        driverData.put("name", name); // حفظ name للتحقق من التفرد
+        driverData.put("email", email);
+        driverData.put("phone", phone);
+        driverData.put("carModel", carModel);
+        driverData.put("plateNumber", plate);
+        driverData.put("passengers", passengers);
+        driverData.put("area", area);
+        driverData.put("neighborhood", area); // حفظ neighborhood أيضاً للتوافق
+        driverData.put("role", "driver");
+        driverData.put("status", "active");
+        driverData.put("lat", 0);
+        driverData.put("lng", 0);
+        driverData.put("createdAt", Timestamp.now());
+
+        // حفظ البيانات في Firestore collection "users"
+        firestore.collection("users").document(uid)
+                .set(driverData)
+                .addOnSuccessListener(aVoid -> {
+                    // الانتقال إلى صفحة السائق مباشرة بعد إنشاء الحساب
+                    showLoading(false);
+                    Toast.makeText(this, "Driver account created successfully!", Toast.LENGTH_SHORT).show();
+                    Intent intent = new Intent(DriverSignUpActivity.this, DriverDashboardActivity.class);
+                    intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(intent);
+                    finish();
+                })
+                .addOnFailureListener(e -> {
+                    showLoading(false);
+                    Toast.makeText(this, "Account created but error saving driver data: " + e.getMessage(), Toast.LENGTH_LONG).show();
                 });
     }
 

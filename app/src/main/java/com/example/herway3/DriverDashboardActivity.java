@@ -4,7 +4,6 @@ import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
-import android.widget.Button;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -15,7 +14,7 @@ import com.google.firebase.firestore.FirebaseFirestore;
 
 public class DriverDashboardActivity extends AppCompatActivity {
 
-    Button btnViewBookings, btnTrackTrips;
+    View btnViewBookings, btnTrackTrips;
     FloatingActionButton fabMenu, fabHelp, fabSafety, fabAbout, fabSignOut;
     View fabMenuLayout;
     boolean isMenuOpen = false;

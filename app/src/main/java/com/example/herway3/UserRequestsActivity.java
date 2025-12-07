@@ -106,26 +106,60 @@ public class UserRequestsActivity extends AppCompatActivity implements BookingAd
                 .get()
                 .addOnSuccessListener(queryDocumentSnapshots -> {
                     progressBar.setVisibility(View.GONE);
+                    bookingsList.clear();
+                    
                     if (queryDocumentSnapshots.isEmpty()) {
                         tvNoBookings.setVisibility(View.VISIBLE);
                         recyclerViewBookings.setVisibility(View.GONE);
                     } else {
-                        tvNoBookings.setVisibility(View.GONE);
-                        recyclerViewBookings.setVisibility(View.VISIBLE);
                         for (QueryDocumentSnapshot document : queryDocumentSnapshots) {
                             String bookingId = document.getId();
                             String driverId = document.getString("driverId");
                             String destination = document.getString("destination");
                             String date = document.getString("date");
+                            
+                            // إذا لم يكن هناك تاريخ، استخدم createdAt أو confirmedAt
+                            if (date == null || date.isEmpty()) {
+                                com.google.firebase.Timestamp createdAt = document.getTimestamp("createdAt");
+                                com.google.firebase.Timestamp confirmedAt = document.getTimestamp("confirmedAt");
+                                
+                                if (confirmedAt != null) {
+                                    java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("dd/MM/yyyy hh:mm a", java.util.Locale.ENGLISH);
+                                    date = sdf.format(confirmedAt.toDate());
+                                } else if (createdAt != null) {
+                                    java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("dd/MM/yyyy hh:mm a", java.util.Locale.ENGLISH);
+                                    date = sdf.format(createdAt.toDate());
+                                }
+                            }
+                            
                             String status = document.getString("status");
                             Boolean driverAccepted = document.getBoolean("driverAccepted");
                             
-                            // عرض الطلبات في انتظار موافقة المستخدم
-                            if (status != null && status.equals("pending_user")) {
+                            // التحقق من عدم وجود الطلب مسبقاً في القائمة
+                            boolean exists = false;
+                            for (DriverRequestsActivity.Booking existingBooking : bookingsList) {
+                                if (existingBooking.getBookingId() != null && existingBooking.getBookingId().equals(bookingId)) {
+                                    exists = true;
+                                    break;
+                                }
+                            }
+                            
+                            // عرض الطلبات المعلقة فقط (pending_driver أو pending_user)
+                            if (status != null && !exists && (status.equals("pending_driver") || status.equals("pending_user"))) {
                                 bookingsList.add(new DriverRequestsActivity.Booking(bookingId, userId, driverId, destination, date, status, driverAccepted != null ? driverAccepted : false));
                             }
                         }
+                        
                         adapter.notifyDataSetChanged();
+                        
+                        // التحقق من أن القائمة فارغة بعد التصفية
+                        if (bookingsList.isEmpty()) {
+                            tvNoBookings.setVisibility(View.VISIBLE);
+                            recyclerViewBookings.setVisibility(View.GONE);
+                        } else {
+                            tvNoBookings.setVisibility(View.GONE);
+                            recyclerViewBookings.setVisibility(View.VISIBLE);
+                        }
                     }
                 })
                 .addOnFailureListener(e -> {
@@ -141,19 +175,44 @@ public class UserRequestsActivity extends AppCompatActivity implements BookingAd
 
     @Override
     public void onBookingClick(DriverRequestsActivity.Booking booking) {
-        // عرض معلومات السائق وموافقة/رفض
-        Intent intent = new Intent(this, UserReviewDriverActivity.class);
-        intent.putExtra("bookingId", booking.getBookingId());
-        intent.putExtra("driverId", booking.getDriverId());
-        intent.putExtra("destination", booking.getDestination());
-        intent.putExtra("date", booking.getDate());
-        startActivity(intent);
+        String status = booking.getStatus();
+        
+        // إذا كان status = "pending_driver"، لا تفتح صفحة، فقط أظهر رسالة
+        if (status != null && status.equals("pending_driver")) {
+            Toast.makeText(this, "Waiting for driver to accept the request", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        
+        // إذا كان status = "pending_user"، افتح صفحة المراجعة مع الأزرار
+        if (status != null && status.equals("pending_user")) {
+            // تحميل معلومات إضافية من Firestore
+            firestore.collection("bookings").document(booking.getBookingId()).get()
+                    .addOnSuccessListener(documentSnapshot -> {
+                        if (documentSnapshot.exists()) {
+                            String pickupLocation = documentSnapshot.getString("pickupLocation");
+                            String subscriptionType = documentSnapshot.getString("subscriptionType");
+                            
+                            Intent intent = new Intent(this, UserReviewDriverActivity.class);
+                            intent.putExtra("bookingId", booking.getBookingId());
+                            intent.putExtra("driverId", booking.getDriverId());
+                            intent.putExtra("pickupLocation", pickupLocation != null ? pickupLocation : "");
+                            intent.putExtra("destination", booking.getDestination());
+                            intent.putExtra("subscriptionType", subscriptionType != null ? subscriptionType : "");
+                            intent.putExtra("status", status);
+                            startActivity(intent);
+                        }
+                    });
+        } else {
+            // للحالات الأخرى (accepted, rejected, completed)، يمكن عرض التفاصيل فقط
+            Toast.makeText(this, "This request is already " + (status != null ? status : "processed"), Toast.LENGTH_SHORT).show();
+        }
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        loadBookings(); // إعادة تحميل عند العودة
+        // إعادة تحميل البيانات تلقائياً عند العودة للصفحة
+        loadBookings();
     }
 }
 

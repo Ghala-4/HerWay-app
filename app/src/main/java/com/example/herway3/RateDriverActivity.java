@@ -3,12 +3,12 @@ package com.example.herway3;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
-import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.RatingBar;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.view.View;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -23,7 +23,7 @@ public class RateDriverActivity extends AppCompatActivity {
 
     RatingBar ratingBar;
     EditText etComment;
-    Button btnSubmit;
+    View btnSubmit;
     TextView tvDriverName;
     FloatingActionButton fabMenu, fabHelp, fabSafety, fabAbout;
     View fabMenuLayout;

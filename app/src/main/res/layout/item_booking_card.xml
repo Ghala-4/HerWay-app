@@ -24,6 +24,16 @@
         android:background="?attr/selectableItemBackground">
 
         <TextView
+            android:id="@+id/tvPickupLocation"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Pickup Location"
+            android:textSize="18sp"
+            android:textColor="#666666"
+            android:layout_marginBottom="4dp"
+            android:visibility="gone" />
+
+        <TextView
             android:id="@+id/tvDestination"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -40,6 +50,7 @@
             android:text="Date"
             android:textSize="16sp"
             android:textColor="#666666"
+            android:gravity="start"
             android:layout_marginBottom="8dp" />
 
         <TextView

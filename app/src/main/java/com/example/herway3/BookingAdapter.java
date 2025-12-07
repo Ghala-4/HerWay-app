@@ -52,36 +52,86 @@ public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.BookingV
 
         public BookingViewHolder(@NonNull View itemView) {
             super(itemView);
-            tvDestination = itemView.findViewById(R.id.tvDestination);
-            tvDate = itemView.findViewById(R.id.tvDate);
-            tvStatus = itemView.findViewById(R.id.tvStatus);
-            cardView = itemView.findViewById(R.id.cardView);
+            try {
+                tvDestination = itemView.findViewById(R.id.tvDestination);
+                tvDate = itemView.findViewById(R.id.tvDate);
+                tvStatus = itemView.findViewById(R.id.tvStatus);
+                cardView = itemView.findViewById(R.id.cardView);
+                
+                if (tvDestination == null || tvDate == null || tvStatus == null || cardView == null) {
+                    throw new IllegalStateException("Required views not found in layout");
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+                throw new RuntimeException("Error initializing BookingViewHolder: " + e.getMessage(), e);
+            }
         }
 
         public void bind(DriverRequestsActivity.Booking booking, OnBookingClickListener listener, String userType) {
-            tvDestination.setText("📍 " + booking.getDestination());
-            tvDate.setText("📅 " + booking.getDate());
-            
-            String statusText = "";
-            if (booking.getStatus().equals("pending_driver")) {
-                statusText = userType.equals("driver") ? "⏳ Waiting for your approval" : "⏳ Waiting for driver";
-            } else if (booking.getStatus().equals("pending_user")) {
-                statusText = userType.equals("user") ? "⏳ Waiting for your approval" : "✅ Driver accepted";
-            } else if (booking.getStatus().equals("accepted")) {
-                statusText = "✅ Accepted";
-            } else if (booking.getStatus().equals("rejected")) {
-                statusText = "❌ Rejected";
-            } else if (booking.getStatus().equals("completed")) {
-                statusText = "✅ Completed";
-            }
-            
-            tvStatus.setText(statusText);
-
-            cardView.setOnClickListener(v -> {
-                if (listener != null) {
-                    listener.onBookingClick(booking);
+            try {
+                if (booking == null) {
+                    return;
                 }
-            });
+                
+                String destination = booking.getDestination();
+                if (tvDestination != null) {
+                    if (destination != null && !destination.isEmpty()) {
+                        tvDestination.setText("📍 " + destination);
+                    } else {
+                        tvDestination.setText("📍 No destination");
+                    }
+                }
+                
+                String date = booking.getDate();
+                if (tvDate != null) {
+                    if (date != null && !date.isEmpty()) {
+                        tvDate.setText("📅 " + date);
+                    } else {
+                        tvDate.setText("📅 No date");
+                    }
+                }
+                
+                String statusText = "";
+                String status = booking.getStatus();
+                if (status != null) {
+                    if (status.equals("pending_driver")) {
+                        statusText = userType.equals("driver") ? "⏳ Waiting for your approval" : "⏳ Waiting for driver";
+                    } else if (status.equals("pending_user")) {
+                        // عندما يكون status = "pending_user"، يعني السائق قبل والآن في انتظار موافقة المستخدم
+                        if (userType.equals("user")) {
+                            statusText = "✅ Driver accepted";
+                        } else {
+                            statusText = "✅ Driver accepted";
+                        }
+                    } else if (status.equals("accepted")) {
+                        statusText = "✅ Contract Confirmed";
+                    } else if (status.equals("rejected")) {
+                        statusText = "❌ Rejected";
+                    } else if (status.equals("completed")) {
+                        statusText = "✅ Completed";
+                    } else {
+                        statusText = "❓ " + status;
+                    }
+                } else {
+                    statusText = "❓ Unknown";
+                }
+                
+                if (tvStatus != null) {
+                    tvStatus.setText(statusText);
+                }
+
+                if (cardView != null && listener != null) {
+                    cardView.setOnClickListener(v -> {
+                        try {
+                            listener.onBookingClick(booking);
+                        } catch (Exception e) {
+                            e.printStackTrace();
+                        }
+                    });
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
         }
     }
 }

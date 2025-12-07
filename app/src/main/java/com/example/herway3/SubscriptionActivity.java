@@ -3,8 +3,10 @@ package com.example.herway3;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.ImageButton;
+import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -18,7 +20,8 @@ import java.util.HashMap;
 
 public class SubscriptionActivity extends AppCompatActivity {
 
-    EditText etDestination, etDate;
+    EditText etPickupLocation, etDestination, etTripInfo;
+    Spinner spinnerSubscriptionType;
     View btnSelectDriver, btnConfirm;
     TextView tvSelectedDriver;
     String selectedDriverId, selectedDriverName;
@@ -37,11 +40,19 @@ public class SubscriptionActivity extends AppCompatActivity {
         ImageButton btnBack = findViewById(R.id.btnBack);
         btnBack.setOnClickListener(v -> finish());
 
+        etPickupLocation = findViewById(R.id.etPickupLocation);
         etDestination = findViewById(R.id.etDestination);
-        etDate = findViewById(R.id.etDate);
+        etTripInfo = findViewById(R.id.etTripInfo);
+        spinnerSubscriptionType = findViewById(R.id.spinnerSubscriptionType);
         btnSelectDriver = findViewById(R.id.btnSelectDriver);
         btnConfirm = findViewById(R.id.btnConfirmBooking);
         tvSelectedDriver = findViewById(R.id.tvSelectedDriver);
+
+        // إعداد Spinner لنوع الاشتراك
+        String[] subscriptionTypes = {"Weekly", "Monthly", "Annual"};
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, subscriptionTypes);
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spinnerSubscriptionType.setAdapter(adapter);
 
         // اختيار السائق
         btnSelectDriver.setOnClickListener(v -> {
@@ -50,11 +61,13 @@ public class SubscriptionActivity extends AppCompatActivity {
         });
 
         btnConfirm.setOnClickListener(v -> {
+            String pickupLocation = etPickupLocation.getText().toString().trim();
             String dest = etDestination.getText().toString().trim();
-            String date = etDate.getText().toString().trim();
+            String tripInfo = etTripInfo.getText().toString().trim();
+            String subscriptionType = spinnerSubscriptionType.getSelectedItem().toString();
 
-            if (dest.isEmpty() || date.isEmpty()) {
-                Toast.makeText(this, "Please fill all fields", Toast.LENGTH_SHORT).show();
+            if (pickupLocation.isEmpty() || dest.isEmpty()) {
+                Toast.makeText(this, "Please fill pickup location and destination", Toast.LENGTH_SHORT).show();
                 return;
             }
 
@@ -70,12 +83,20 @@ public class SubscriptionActivity extends AppCompatActivity {
 
             // إنشاء طلب حجز في Firestore
             String userId = auth.getCurrentUser().getUid();
+            
+            // إنشاء تاريخ ووقت بصيغة dd/MM/yyyy hh:mm a (AM/PM)
+            java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("dd/MM/yyyy hh:mm a", java.util.Locale.ENGLISH);
+            String currentDate = sdf.format(new java.util.Date());
+            
             HashMap<String, Object> booking = new HashMap<>();
             booking.put("userId", userId);
             booking.put("driverId", selectedDriverId);
             booking.put("driverName", selectedDriverName);
+            booking.put("pickupLocation", pickupLocation);
             booking.put("destination", dest);
-            booking.put("date", date);
+            booking.put("subscriptionType", subscriptionType);
+            booking.put("tripInfo", tripInfo);
+            booking.put("date", currentDate); // تاريخ إنشاء الطلب
             booking.put("status", "pending_driver"); // في انتظار موافقة السائق
             booking.put("driverAccepted", false);
             booking.put("userAccepted", false);

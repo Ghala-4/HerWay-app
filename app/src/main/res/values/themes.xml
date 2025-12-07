@@ -3,6 +3,9 @@
     <style name="Base.Theme.HerWay3" parent="Theme.Material3.DayNight.NoActionBar">
         <!-- Customize your light theme here. -->
         <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+        <!-- تغيير لون status bar إلى نفس لون الخلفية -->
+        <item name="android:statusBarColor">@color/pink_bg</item>
+        <item name="android:windowLightStatusBar">true</item>
     </style>
 
     <style name="Theme.HerWay3" parent="Base.Theme.HerWay3" />

@@ -3,5 +3,8 @@
     <style name="Base.Theme.HerWay3" parent="Theme.Material3.DayNight.NoActionBar">
         <!-- Customize your dark theme here. -->
         <!-- <item name="colorPrimary">@color/my_dark_primary</item> -->
+        <!-- تغيير لون status bar إلى نفس لون الخلفية -->
+        <item name="android:statusBarColor">@color/pink_bg</item>
+        <item name="android:windowLightStatusBar">true</item>
     </style>
 </resources>

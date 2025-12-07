@@ -13,7 +13,7 @@ import com.google.firebase.auth.FirebaseAuth;
 
 public class UserDashboardActivity extends AppCompatActivity {
 
-    View btnBook, btnTrack, btnRate, btnTrackYour, btnPreviousRequests, btnPendingRequests;
+    View btnBook, btnTrack, btnRate, btnTrackYour, btnPreviousRequests, btnPendingRequests, btnAllRequests;
     FloatingActionButton fabMenu, fabHelp, fabSafety, fabAbout, fabSignOut;
     View fabMenuLayout;
     boolean isOpen = false;
@@ -47,6 +47,7 @@ public class UserDashboardActivity extends AppCompatActivity {
         btnTrackYour = findViewById(R.id.btnTrackYour);
         btnPreviousRequests = findViewById(R.id.btnPreviousRequests);
         btnPendingRequests = findViewById(R.id.btnPendingRequests);
+        btnAllRequests = findViewById(R.id.btnAllRequests);
 
         btnBook.setOnClickListener(v ->
                 startActivity(new Intent(UserDashboardActivity.this, SubscriptionActivity.class))
@@ -72,6 +73,10 @@ public class UserDashboardActivity extends AppCompatActivity {
 
         btnPendingRequests.setOnClickListener(v ->
                 startActivity(new Intent(UserDashboardActivity.this, UserRequestsActivity.class))
+        );
+
+        btnAllRequests.setOnClickListener(v ->
+                startActivity(new Intent(UserDashboardActivity.this, AllUserRequestsActivity.class))
         );
 
 

@@ -142,27 +142,63 @@ public class PreviousRequestsActivity extends AppCompatActivity implements Booki
                 .get()
                 .addOnSuccessListener(queryDocumentSnapshots -> {
                     progressBar.setVisibility(View.GONE);
+                    bookingsList.clear();
+                    
                     if (queryDocumentSnapshots.isEmpty()) {
                         tvNoBookings.setVisibility(View.VISIBLE);
                         recyclerViewBookings.setVisibility(View.GONE);
                     } else {
-                        tvNoBookings.setVisibility(View.GONE);
-                        recyclerViewBookings.setVisibility(View.VISIBLE);
                         for (QueryDocumentSnapshot document : queryDocumentSnapshots) {
                             String bookingId = document.getId();
                             String userId = document.getString("userId");
                             String driverId = document.getString("driverId");
                             String destination = document.getString("destination");
                             String date = document.getString("date");
+                            
+                            // إذا لم يكن هناك تاريخ، استخدم createdAt أو confirmedAt
+                            if (date == null || date.isEmpty()) {
+                                com.google.firebase.Timestamp createdAt = document.getTimestamp("createdAt");
+                                com.google.firebase.Timestamp confirmedAt = document.getTimestamp("confirmedAt");
+                                
+                                if (confirmedAt != null) {
+                                    java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("dd/MM/yyyy hh:mm a", java.util.Locale.ENGLISH);
+                                    date = sdf.format(confirmedAt.toDate());
+                                } else if (createdAt != null) {
+                                    java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("dd/MM/yyyy hh:mm a", java.util.Locale.ENGLISH);
+                                    date = sdf.format(createdAt.toDate());
+                                }
+                            }
+                            
                             String status = document.getString("status");
                             Boolean driverAccepted = document.getBoolean("driverAccepted");
                             
+                            // التحقق من عدم وجود الطلب مسبقاً في القائمة
+                            boolean exists = false;
+                            if (bookingId != null) {
+                                for (DriverRequestsActivity.Booking existingBooking : bookingsList) {
+                                    if (existingBooking.getBookingId() != null && existingBooking.getBookingId().equals(bookingId)) {
+                                        exists = true;
+                                        break;
+                                    }
+                                }
+                            }
+                            
                             // عرض فقط الطلبات المكتملة أو المرفوضة
-                            if (status != null && (status.equals("accepted") || status.equals("rejected") || status.equals("completed"))) {
+                            if (status != null && (status.equals("accepted") || status.equals("rejected") || status.equals("completed")) && !exists) {
                                 bookingsList.add(new DriverRequestsActivity.Booking(bookingId, userId, driverId, destination, date, status, driverAccepted != null ? driverAccepted : false));
                             }
                         }
+                        
                         adapter.notifyDataSetChanged();
+                        
+                        // التحقق من أن القائمة فارغة بعد التصفية
+                        if (bookingsList.isEmpty()) {
+                            tvNoBookings.setVisibility(View.VISIBLE);
+                            recyclerViewBookings.setVisibility(View.GONE);
+                        } else {
+                            tvNoBookings.setVisibility(View.GONE);
+                            recyclerViewBookings.setVisibility(View.VISIBLE);
+                        }
                     }
                 })
                 .addOnFailureListener(e -> {
@@ -180,8 +216,16 @@ public class PreviousRequestsActivity extends AppCompatActivity implements Booki
 
     @Override
     public void onBookingClick(DriverRequestsActivity.Booking booking) {
+        String status = booking.getStatus();
+        
+        // إذا كان الطلب مرفوض، عرض رسالة
+        if (status != null && status.equals("rejected")) {
+            Toast.makeText(this, "This request has been rejected", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        
         // عرض تفاصيل الطلب السابق وإمكانية التقييم إذا كان مكتمل
-        if (booking.getStatus().equals("accepted") || booking.getStatus().equals("completed")) {
+        if (status != null && (status.equals("accepted") || status.equals("completed"))) {
             if (userType.equals("user")) {
                 // إمكانية التقييم للمستخدم
                 // تحميل اسم السائق
@@ -196,6 +240,9 @@ public class PreviousRequestsActivity extends AppCompatActivity implements Booki
                                 startActivity(intent);
                             }
                         });
+            } else {
+                // للسائق، يمكن عرض تفاصيل الطلب فقط
+                Toast.makeText(this, "Request status: " + status, Toast.LENGTH_SHORT).show();
             }
         }
     }
@@ -203,8 +250,8 @@ public class PreviousRequestsActivity extends AppCompatActivity implements Booki
     @Override
     protected void onResume() {
         super.onResume();
-        // لا نحتاج لإعادة التحميل هنا لأن onCreate يقوم بذلك
-        // فقط نحدث القائمة إذا كان هناك تغييرات
+        // إعادة تحميل البيانات تلقائياً عند العودة للصفحة
+        loadPreviousBookings();
     }
 }
 

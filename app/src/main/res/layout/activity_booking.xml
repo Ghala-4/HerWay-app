@@ -35,7 +35,7 @@
             android:layout_gravity="center_horizontal"
             android:layout_marginBottom="32dp"/>
 
-        <!-- حقل الوجهة -->
+        <!-- حقل موقع الالتقاط -->
         <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -60,6 +60,45 @@
                     android:layout_marginEnd="16dp" />
 
                 <EditText
+                    android:id="@+id/etPickupLocation"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:hint="Pickup Location"
+                    android:textSize="16sp"
+                    android:textColor="#000000"
+                    android:textColorHint="#999999"
+                    android:background="@android:color/transparent"
+                    android:padding="0dp"
+                    android:minHeight="48dp" />
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+
+        <!-- حقل الوجهة -->
+        <androidx.cardview.widget.CardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="20dp"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="4dp"
+            app:cardBackgroundColor="#FFFFFF">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:padding="20dp">
+
+                <TextView
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:text="🎯"
+                    android:textSize="32sp"
+                    android:gravity="center"
+                    android:layout_marginEnd="16dp" />
+
+                <EditText
                     android:id="@+id/etDestination"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -74,7 +113,7 @@
             </LinearLayout>
         </androidx.cardview.widget.CardView>
 
-        <!-- حقل التاريخ -->
+        <!-- Drop-down نوع الاشتراك -->
         <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -98,18 +137,55 @@
                     android:gravity="center"
                     android:layout_marginEnd="16dp" />
 
-                <EditText
-                    android:id="@+id/etDate"
+                <Spinner
+                    android:id="@+id/spinnerSubscriptionType"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:hint="Date (dd/mm/yyyy)"
+                    android:minHeight="48dp"
+                    android:padding="8dp" />
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+
+        <!-- حقل معلومات الرحلة -->
+        <androidx.cardview.widget.CardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="20dp"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="4dp"
+            app:cardBackgroundColor="#FFFFFF">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:padding="20dp">
+
+                <TextView
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:text="ℹ️"
+                    android:textSize="32sp"
+                    android:gravity="center"
+                    android:layout_marginEnd="16dp" />
+
+                <EditText
+                    android:id="@+id/etTripInfo"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:hint="Trip Information (visible to drivers)"
+                    android:inputType="textMultiLine"
+                    android:minLines="3"
+                    android:maxLines="5"
                     android:textSize="16sp"
                     android:textColor="#000000"
                     android:textColorHint="#999999"
                     android:background="@android:color/transparent"
                     android:padding="0dp"
-                    android:minHeight="48dp" />
+                    android:gravity="top|start" />
             </LinearLayout>
         </androidx.cardview.widget.CardView>
 
@@ -166,8 +242,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="6dp"
+            app:cardCornerRadius="14dp"
+            app:cardElevation="5dp"
             app:cardBackgroundColor="#F681A4"
             android:foreground="?attr/selectableItemBackground"
             android:clickable="true"
@@ -178,21 +254,21 @@
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:gravity="center"
-                android:padding="20dp">
+                android:padding="16dp">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="✓"
-                    android:textSize="24sp"
+                    android:textSize="20sp"
                     android:textColor="#FFFFFF"
-                    android:layout_marginEnd="12dp" />
+                    android:layout_marginEnd="10dp" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Confirm Booking"
-                    android:textSize="20sp"
+                    android:textSize="18sp"
                     android:textColor="#FFFFFF"
                     android:textStyle="bold" />
             </LinearLayout>

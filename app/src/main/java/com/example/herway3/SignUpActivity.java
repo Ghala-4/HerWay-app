@@ -79,24 +79,8 @@ public class SignUpActivity extends AppCompatActivity {
             // إظهار دائرة التحميل وإخفاء النص
             showLoading(true);
 
-            // التحقق من أن اسم المستخدم فريد (Unique)
-            firestore.collection("users")
-                    .whereEqualTo("username", username)
-                    .limit(1)
-                    .get()
-                    .addOnSuccessListener(queryDocumentSnapshots -> {
-                        if (!queryDocumentSnapshots.isEmpty()) {
-                            showLoading(false);
-                            Toast.makeText(this, "This username is already taken. Please choose another one.", Toast.LENGTH_LONG).show();
-                        } else {
-                            // اسم المستخدم متاح، متابعة إنشاء الحساب
-                            createUserAccount(username, email, password, neighborhood);
-                        }
-                    })
-                    .addOnFailureListener(e -> {
-                        showLoading(false);
-                        Toast.makeText(this, "Error checking username: " + e.getMessage(), Toast.LENGTH_SHORT).show();
-                    });
+            // إنشاء الحساب مباشرة (التحقق من اسم المستخدم سيحدث بعد المصادقة)
+            createUserAccount(username, email, password, neighborhood);
         });
     }
 
@@ -108,35 +92,29 @@ public class SignUpActivity extends AppCompatActivity {
                             String uid = auth.getCurrentUser().getUid();
                             Log.d("SignUp", "User created in Auth with UID: " + uid);
 
-                            // حفظ بيانات المستخدم في Firestore - collection "users"
-                            HashMap<String, Object> user = new HashMap<>();
-                            user.put("uid", uid);
-                            user.put("username", username);
-                            user.put("email", email);
-                            user.put("neighborhood", neighborhood);
-                            user.put("role", "user");
-                            user.put("createdAt", Timestamp.now());
-
-                            Log.d("SignUp", "Attempting to save user data to Firestore...");
-                            Log.d("SignUp", "User data: " + user.toString());
-
-                            // إضافة المستخدم إلى collection "users" في Firestore
-                            firestore.collection("users").document(uid)
-                                    .set(user)
-                                    .addOnSuccessListener(aVoid -> {
-                                        Log.d("SignUp", "User data saved successfully to Firestore!");
-                                        showLoading(false);
-                                        Toast.makeText(this, "Account Created Successfully!", Toast.LENGTH_SHORT).show();
-                                        // الانتقال إلى صفحة Home (UserDashboard)
-                                        Intent intent = new Intent(SignUpActivity.this, UserDashboardActivity.class);
-                                        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                                        startActivity(intent);
-                                        finish();
+                            // التحقق من أن اسم المستخدم فريد بعد المصادقة
+                            firestore.collection("users")
+                                    .whereEqualTo("username", username)
+                                    .limit(1)
+                                    .get()
+                                    .addOnSuccessListener(queryDocumentSnapshots -> {
+                                        if (!queryDocumentSnapshots.isEmpty()) {
+                                            // اسم المستخدم مستخدم، حذف الحساب وإظهار رسالة خطأ
+                                            auth.getCurrentUser().delete()
+                                                    .addOnCompleteListener(deleteTask -> {
+                                                        showLoading(false);
+                                                        auth.signOut();
+                                                        Toast.makeText(this, "This username is already taken. Please choose another one.", Toast.LENGTH_LONG).show();
+                                                    });
+                                        } else {
+                                            // اسم المستخدم متاح، حفظ البيانات
+                                            saveUserData(uid, username, email, neighborhood);
+                                        }
                                     })
                                     .addOnFailureListener(e -> {
-                                        showLoading(false);
-                                        Log.e("SignUp", "Error saving user data to Firestore: " + e.getMessage(), e);
-                                        Toast.makeText(this, "Error saving user data: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                                        // في حالة فشل التحقق، نتابع حفظ البيانات (لتجنب حذف الحساب)
+                                        Log.e("SignUp", "Error checking username: " + e.getMessage(), e);
+                                        saveUserData(uid, username, email, neighborhood);
                                     });
 
                         } else {
@@ -163,6 +141,39 @@ public class SignUpActivity extends AppCompatActivity {
                         }
                     });
 
+    }
+
+    private void saveUserData(String uid, String username, String email, String neighborhood) {
+        // حفظ بيانات المستخدم في Firestore - collection "users"
+        HashMap<String, Object> user = new HashMap<>();
+        user.put("uid", uid);
+        user.put("username", username);
+        user.put("email", email);
+        user.put("neighborhood", neighborhood);
+        user.put("role", "user");
+        user.put("createdAt", Timestamp.now());
+
+        Log.d("SignUp", "Attempting to save user data to Firestore...");
+        Log.d("SignUp", "User data: " + user.toString());
+
+        // إضافة المستخدم إلى collection "users" في Firestore
+        firestore.collection("users").document(uid)
+                .set(user)
+                .addOnSuccessListener(aVoid -> {
+                    Log.d("SignUp", "User data saved successfully to Firestore!");
+                    showLoading(false);
+                    Toast.makeText(this, "Account Created Successfully!", Toast.LENGTH_SHORT).show();
+                    // الانتقال إلى صفحة Home (UserDashboard)
+                    Intent intent = new Intent(SignUpActivity.this, UserDashboardActivity.class);
+                    intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(intent);
+                    finish();
+                })
+                .addOnFailureListener(e -> {
+                    showLoading(false);
+                    Log.e("SignUp", "Error saving user data to Firestore: " + e.getMessage(), e);
+                    Toast.makeText(this, "Error saving user data: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                });
     }
 
     private void showLoading(boolean isLoading) {
