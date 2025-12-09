@@ -137,6 +137,14 @@
             android:exported="false" />
 
         <activity
+            android:name=".AdminLoginActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".AdminTrackBookingActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".SelectBookingToTrackActivity"
             android:exported="false" />
 

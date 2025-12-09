@@ -9,48 +9,46 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.google.firebase.auth.FirebaseAuth;
+
 public class AdminDashboardActivity extends AppCompatActivity {
 
-    Button btnManageUsers, btnManageDrivers, btnAddDriver, btnApproveSubs;
-    FloatingActionButton fabMenu, fabHelp, fabSafety, fabAbout;
+    View btnManageDrivers, btnTrackBooking;
+    FloatingActionButton fabMenu, fabHelp, fabSafety, fabAbout, btnSignOutFab;
     View fabMenuLayout;
     boolean isOpen = false;
+
+    FirebaseAuth auth;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_admin_dashboard);
 
-        // ❌ شِلنا كل شغل FirebaseAuth و role هنا
+        auth = FirebaseAuth.getInstance();
 
         // ⭐ ربط العناصر مع XML
-        btnManageUsers = findViewById(R.id.btnManageUsers);
         btnManageDrivers = findViewById(R.id.btnManageDrivers);
-        btnAddDriver = findViewById(R.id.btnAddDriver);
-        btnApproveSubs = findViewById(R.id.btnApproveSubscriptions);
+        btnTrackBooking = findViewById(R.id.btnTrackBooking);
+        View btnTrackBooking = findViewById(R.id.btnTrackBooking);
 
         // ⭐ الانتقالات الأساسية
-        btnManageUsers.setOnClickListener(v ->
-                startActivity(new Intent(this, ViewUserInfoActivity.class))
-        );
-
         btnManageDrivers.setOnClickListener(v ->
                 startActivity(new Intent(this, ViewDriversActivity.class))
         );
 
-        btnAddDriver.setOnClickListener(v ->
-                startActivity(new Intent(this, AddDriverActivity.class))
-        );
-
-        btnApproveSubs.setOnClickListener(v ->
-                startActivity(new Intent(this, ApproveSubscriptionsActivity.class))
-        );
+        if (btnTrackBooking != null) {
+            btnTrackBooking.setOnClickListener(v ->
+                    startActivity(new Intent(this, AdminTrackBookingActivity.class))
+            );
+        }
 
         // ⭐ الأزرار العائمة
         fabMenu = findViewById(R.id.fabMenu);
         fabHelp = findViewById(R.id.fabHelp);
         fabSafety = findViewById(R.id.fabSafety);
         fabAbout = findViewById(R.id.fabAbout);
+        btnSignOutFab = findViewById(R.id.btnSignOutFab);
         fabMenuLayout = findViewById(R.id.fabMenuLayout);
 
         fabMenu.setOnClickListener(v -> {
@@ -72,10 +70,22 @@ public class AdminDashboardActivity extends AppCompatActivity {
             startActivity(new Intent(this, AboutApp.class));
             closeMenu();
         });
+
+        btnSignOutFab.setOnClickListener(v -> {
+            signOut();
+        });
     }
 
     private void closeMenu() {
         fabMenuLayout.setVisibility(View.GONE);
         isOpen = false;
+    }
+
+    private void signOut() {
+        if (auth != null) auth.signOut();
+        Intent intent = new Intent(this, SplashActivity.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+        finish();
     }
 }

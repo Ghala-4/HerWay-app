@@ -1,23 +1,31 @@
 package com.example.herway3;
 
 import android.os.Bundle;
-import android.widget.Button;
+import android.view.View;
 import android.widget.EditText;
+import android.widget.ProgressBar;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.google.firebase.database.DatabaseReference;
-import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.Timestamp;
+import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.util.HashMap;
 
 public class AddDriverActivity extends AppCompatActivity {
 
     EditText etDriverName, etCarNumber, etPhone, etCarModel, etPlateNumber, etPassengers, etArea;
-    Button btnSaveDriver;
+    View btnSaveDriver;
+    TextView tvSaveText;
+    ProgressBar progressSave;
+    TextView tvTitle;
 
-    DatabaseReference driversRef;
+    FirebaseFirestore firestore;
+
+    boolean isEdit = false;
+    String editDriverId = null;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -34,9 +42,35 @@ public class AddDriverActivity extends AppCompatActivity {
         etArea = findViewById(R.id.etArea);
 
         btnSaveDriver = findViewById(R.id.btnSaveDriver);
+        tvSaveText = findViewById(R.id.tvSaveText);
+        progressSave = findViewById(R.id.progressSave);
+        tvTitle = findViewById(R.id.tvTitle);
 
-        // 🔥 Firebase Reference
-        driversRef = FirebaseDatabase.getInstance().getReference("drivers");
+        firestore = FirebaseFirestore.getInstance();
+
+        // check edit mode
+        if (getIntent() != null && getIntent().getBooleanExtra("isEdit", false)) {
+            isEdit = true;
+            editDriverId = getIntent().getStringExtra("driverId");
+            String name = getIntent().getStringExtra("name");
+            String carModel = getIntent().getStringExtra("carModel");
+            int passengers = getIntent().getIntExtra("passengers", 0);
+            String area = getIntent().getStringExtra("area");
+            String phone = getIntent().getStringExtra("phone");
+            String carNumber = getIntent().getStringExtra("carNumber");
+            String plateNumber = getIntent().getStringExtra("plateNumber");
+
+            if (tvTitle != null) tvTitle.setText("Edit Driver");
+            if (tvSaveText != null) tvSaveText.setText("Update Driver");
+
+            if (name != null) etDriverName.setText(name);
+            if (carModel != null) etCarModel.setText(carModel);
+            if (area != null) etArea.setText(area);
+            if (phone != null) etPhone.setText(phone);
+            if (carNumber != null) etCarNumber.setText(carNumber);
+            if (plateNumber != null) etPlateNumber.setText(plateNumber);
+            if (passengers > 0) etPassengers.setText(String.valueOf(passengers));
+        }
 
         btnSaveDriver.setOnClickListener(v -> {
 
@@ -56,38 +90,96 @@ public class AddDriverActivity extends AppCompatActivity {
                 return;
             }
 
-            // 🔥 Generate Driver ID
-            String driverId = driversRef.push().getKey();
+            setLoading(true);
 
-            if (driverId == null) {
-                Toast.makeText(this, "Error generating ID!", Toast.LENGTH_SHORT).show();
-                return;
-            }
+            // تحقق من تكرار carNumber
+            firestore.collection("users")
+                    .whereEqualTo("carNumber", carNum)
+                    .get()
+                    .addOnSuccessListener(queryDocumentSnapshots -> {
+                        boolean duplicated = false;
+                        if (!queryDocumentSnapshots.isEmpty()) {
+                            for (com.google.firebase.firestore.QueryDocumentSnapshot doc : queryDocumentSnapshots) {
+                                String docId = doc.getId();
+                                if (isEdit) {
+                                    if (!docId.equals(editDriverId)) {
+                                        duplicated = true;
+                                        break;
+                                    }
+                                } else {
+                                    duplicated = true;
+                                    break;
+                                }
+                            }
+                        }
 
-            // 🔥 Save Driver Data
-            HashMap<String, Object> driverData = new HashMap<>();
-            driverData.put("driverId", driverId);
-            driverData.put("name", name);
-            driverData.put("carNumber", carNum);
-            driverData.put("phone", phone);
-            driverData.put("carModel", model);
-            driverData.put("plateNumber", plate);
-            driverData.put("passengers", Integer.parseInt(passengers));
-            driverData.put("area", area);
-            driverData.put("status", "active");
+                        if (duplicated) {
+                            Toast.makeText(this, "Car number already exists", Toast.LENGTH_LONG).show();
+                            setLoading(false);
+                            return;
+                        }
 
-            // Optional: موقع السائق (مستقبلاً)
-            driverData.put("lat", 0);
-            driverData.put("lng", 0);
+                        HashMap<String, Object> driverData = new HashMap<>();
+                        driverData.put("name", name);
+                        driverData.put("username", name);
+                        driverData.put("carNumber", carNum);
+                        driverData.put("carModel", model);
+                        driverData.put("plateNumber", plate);
+                        driverData.put("passengers", Integer.parseInt(passengers));
+                        driverData.put("area", area);
+                        driverData.put("neighborhood", area);
+                        driverData.put("phone", phone);
+                        driverData.put("status", "active");
+                        driverData.put("lat", 0);
+                        driverData.put("lng", 0);
+                        driverData.put("role", "driver");
 
-            driversRef.child(driverId).setValue(driverData)
-                    .addOnSuccessListener(unused -> {
-                        Toast.makeText(this, "Driver added successfully!", Toast.LENGTH_SHORT).show();
-                        finish();
+                        if (isEdit && editDriverId != null) {
+                            firestore.collection("users").document(editDriverId)
+                                    .update(driverData)
+                                    .addOnSuccessListener(unused -> {
+                                        Toast.makeText(this, "Driver updated successfully!", Toast.LENGTH_SHORT).show();
+                                        finish();
+                                    })
+                                    .addOnFailureListener(e -> {
+                                        Toast.makeText(this, "Error: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                                        setLoading(false);
+                                    });
+                        } else {
+                            // إنشاء وثيقة جديدة في Firestore collection "users"
+                            String driverId = firestore.collection("users").document().getId();
+                            driverData.put("uid", driverId);
+                            driverData.put("driverId", driverId);
+                            driverData.put("createdAt", Timestamp.now());
+
+                            firestore.collection("users").document(driverId)
+                                    .set(driverData)
+                                    .addOnSuccessListener(unused -> {
+                                        Toast.makeText(this, "Driver added successfully!", Toast.LENGTH_SHORT).show();
+                                        finish();
+                                    })
+                                    .addOnFailureListener(e -> {
+                                        Toast.makeText(this, "Error: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                                        setLoading(false);
+                                    });
+                        }
                     })
-                    .addOnFailureListener(e ->
-                            Toast.makeText(this, "Error: " + e.getMessage(), Toast.LENGTH_LONG).show()
-                    );
+                    .addOnFailureListener(e -> {
+                        Toast.makeText(this, "Error checking car number: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                        setLoading(false);
+                    });
         });
+    }
+
+    private void setLoading(boolean loading) {
+        if (loading) {
+            btnSaveDriver.setEnabled(false);
+            if (tvSaveText != null) tvSaveText.setText("");
+            if (progressSave != null) progressSave.setVisibility(View.VISIBLE);
+        } else {
+            btnSaveDriver.setEnabled(true);
+            if (tvSaveText != null) tvSaveText.setText("Save Driver");
+            if (progressSave != null) progressSave.setVisibility(View.GONE);
+        }
     }
 }

@@ -59,6 +59,7 @@
         android:id="@+id/btnLoginDriver"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp"
         app:cardCornerRadius="16dp"
         app:cardElevation="4dp"
         app:cardBackgroundColor="#F681A4"
@@ -70,6 +71,29 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Login as Driver"
+            android:textSize="18sp"
+            android:textColor="#FFFFFF"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:padding="16dp" />
+    </androidx.cardview.widget.CardView>
+
+    <!-- زر تسجيل دخول الأدمن -->
+    <androidx.cardview.widget.CardView
+        android:id="@+id/btnLoginAdmin"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:cardCornerRadius="16dp"
+        app:cardElevation="4dp"
+        app:cardBackgroundColor="#F681A4"
+        android:foreground="?attr/selectableItemBackground"
+        android:clickable="true"
+        android:focusable="true">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Login as Admin"
             android:textSize="18sp"
             android:textColor="#FFFFFF"
             android:textStyle="bold"

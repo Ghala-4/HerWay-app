@@ -9,7 +9,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 public class ChooseActivity extends AppCompatActivity {
 
-    View btnLoginUser, btnLoginDriver;
+    View btnLoginUser, btnLoginDriver, btnLoginAdmin;
     ImageButton btnBack;
 
     @Override
@@ -19,6 +19,7 @@ public class ChooseActivity extends AppCompatActivity {
 
         btnLoginUser = findViewById(R.id.btnLoginUser);
         btnLoginDriver = findViewById(R.id.btnLoginDriver);
+        btnLoginAdmin = findViewById(R.id.btnLoginAdmin);
         btnBack = findViewById(R.id.btnBack);
 
         // زر الرجوع
@@ -32,6 +33,11 @@ public class ChooseActivity extends AppCompatActivity {
         // ✅ زر السائق يفتح صفحة تسجيل دخول السائق
         btnLoginDriver.setOnClickListener(v ->
                 startActivity(new Intent(ChooseActivity.this, DriverSignInActivity.class))
+        );
+
+        // ✅ زر الأدمن يفتح صفحة تسجيل دخول الأدمن
+        btnLoginAdmin.setOnClickListener(v ->
+                startActivity(new Intent(ChooseActivity.this, AdminLoginActivity.class))
         );
     }
 }

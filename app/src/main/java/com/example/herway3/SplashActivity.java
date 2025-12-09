@@ -26,7 +26,14 @@ public class SplashActivity extends AppCompatActivity {
         // الانتظار 2 ثانية ثم التحقق من تسجيل الدخول
         new Handler().postDelayed(() -> {
             if (auth.getCurrentUser() != null) {
-                // المستخدم مسجل دخول - التحقق من نوع المستخدم (user أو driver)
+                // المستخدم مسجل دخول - التحقق من نوع المستخدم (user أو driver أو admin)
+                String email = auth.getCurrentUser().getEmail();
+                if (email != null && email.equalsIgnoreCase(AdminLoginActivity.ADMIN_EMAIL)) {
+                    startActivity(new Intent(SplashActivity.this, AdminDashboardActivity.class));
+                    finish();
+                    return;
+                }
+
                 String uid = auth.getCurrentUser().getUid();
                 firestore.collection("users").document(uid).get()
                         .addOnSuccessListener(documentSnapshot -> {

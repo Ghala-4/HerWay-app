@@ -59,32 +59,32 @@ public class TrackBookingActivity extends AppCompatActivity {
         fabMenuLayout = findViewById(R.id.fabMenuLayout);
 
         if (fabMenu != null && fabMenuLayout != null) {
-            fabMenu.setOnClickListener(v -> {
-                fabMenuLayout.setVisibility(isOpen ? View.GONE : View.VISIBLE);
-                isOpen = !isOpen;
-            });
+        fabMenu.setOnClickListener(v -> {
+            fabMenuLayout.setVisibility(isOpen ? View.GONE : View.VISIBLE);
+            isOpen = !isOpen;
+        });
         }
 
         if (fabHelp != null) {
-            fabHelp.setOnClickListener(v -> {
-                startActivity(new Intent(this, HelpActivity.class));
-                closeMenu();
-            });
+        fabHelp.setOnClickListener(v -> {
+            startActivity(new Intent(this, HelpActivity.class));
+            closeMenu();
+        });
         }
 
         if (fabSafety != null) {
-            fabSafety.setOnClickListener(v -> {
-                startActivity(new Intent(this, SafetyActivity.class));
-                closeMenu();
-            });
+        fabSafety.setOnClickListener(v -> {
+            startActivity(new Intent(this, SafetyActivity.class));
+            closeMenu();
+        });
         }
 
         if (fabAbout != null) {
-            fabAbout.setOnClickListener(v -> {
-                startActivity(new Intent(this, AboutApp.class));
-                closeMenu();
-            });
-        }
+        fabAbout.setOnClickListener(v -> {
+            startActivity(new Intent(this, AboutApp.class));
+            closeMenu();
+        });
+    }
 
         // تحميل بيانات الطلب
         if (bookingId != null && !bookingId.isEmpty()) {
@@ -115,8 +115,8 @@ public class TrackBookingActivity extends AppCompatActivity {
 
                     if (e != null) {
                         Toast.makeText(this, "Error loading booking: " + e.getMessage(), Toast.LENGTH_SHORT).show();
-                        return;
-                    }
+            return;
+        }
 
                     if (documentSnapshot != null && documentSnapshot.exists()) {
                         updateBookingInfo(documentSnapshot);
@@ -237,7 +237,7 @@ public class TrackBookingActivity extends AppCompatActivity {
 
     private void closeMenu() {
         if (fabMenuLayout != null) {
-            fabMenuLayout.setVisibility(View.GONE);
+        fabMenuLayout.setVisibility(View.GONE);
         }
         isOpen = false;
     }
