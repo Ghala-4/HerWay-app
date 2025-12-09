@@ -73,6 +73,14 @@ public class AdminTrackBookingActivity extends AppCompatActivity implements Admi
                         Boolean driverAccepted = document.getBoolean("driverAccepted");
                         Boolean userAccepted = document.getBoolean("userAccepted");
 
+                        if (date == null || date.isEmpty()) {
+                            com.google.firebase.Timestamp createdAt = document.getTimestamp("createdAt");
+                            if (createdAt != null) {
+                                java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("dd/MM/yyyy hh:mm a", java.util.Locale.ENGLISH);
+                                date = sdf.format(createdAt.toDate());
+                            }
+                        }
+
                         bookingsList.add(new AdminBooking(
                                 bookingId,
                                 destination,

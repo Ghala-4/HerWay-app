@@ -20,6 +20,7 @@ public class TrackBookingActivity extends AppCompatActivity {
 
     TextView tvStatus, tvDriverInfo, tvApprovalStatus;
     ProgressBar progressBar;
+    View btnEndSubscription;
     FloatingActionButton fabMenu, fabHelp, fabSafety, fabAbout;
     View fabMenuLayout;
     boolean isOpen = false;
@@ -44,6 +45,7 @@ public class TrackBookingActivity extends AppCompatActivity {
         tvDriverInfo = findViewById(R.id.tvDriverInfo);
         tvApprovalStatus = findViewById(R.id.tvApprovalStatus);
         progressBar = findViewById(R.id.progressBar);
+        btnEndSubscription = findViewById(R.id.btnEndSubscription);
 
         // زر الرجوع
         ImageButton btnBack = findViewById(R.id.btnBack);
@@ -136,6 +138,7 @@ public class TrackBookingActivity extends AppCompatActivity {
         String selectedDriverId = document.getString("selectedDriverId");
         Boolean driverAccepted = document.getBoolean("driverAccepted");
         Boolean userAccepted = document.getBoolean("userAccepted");
+        String userId = document.getString("userId");
         String destination = document.getString("destination");
         String date = document.getString("date");
 
@@ -159,11 +162,35 @@ public class TrackBookingActivity extends AppCompatActivity {
                     case "completed":
                         statusText += "✅ Completed";
                         break;
+                    case "cancelled_by_user":
+                        statusText += "❌ Cancelled by user";
+                        break;
+                    case "cancelled":
+                        statusText += "❌ Cancelled";
+                        break;
                     default:
                         statusText += status;
                 }
             }
             tvStatus.setText(statusText);
+        }
+
+        boolean canEnd = false;
+        if (auth.getCurrentUser() != null &&
+                userId != null &&
+                userId.equals(auth.getCurrentUser().getUid())) {
+            if (status != null && (status.equals("pending_driver")
+                    || status.equals("pending_user")
+                    || status.equals("accepted"))) {
+                canEnd = true;
+            }
+        }
+
+        if (btnEndSubscription != null) {
+            btnEndSubscription.setVisibility(canEnd ? View.VISIBLE : View.GONE);
+            if (canEnd) {
+                btnEndSubscription.setOnClickListener(v -> confirmEndSubscription());
+            }
         }
 
         // عرض حالة الموافقة
@@ -240,6 +267,37 @@ public class TrackBookingActivity extends AppCompatActivity {
         fabMenuLayout.setVisibility(View.GONE);
         }
         isOpen = false;
+    }
+
+    private void confirmEndSubscription() {
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("End Subscription")
+                .setMessage("Are you sure you want to end this subscription?")
+                .setPositiveButton("End", (dialog, which) -> endSubscription())
+                .setNegativeButton("Cancel", (dialog, which) -> dialog.dismiss())
+                .show();
+    }
+
+    private void endSubscription() {
+        if (bookingId == null) return;
+        progressBar.setVisibility(View.VISIBLE);
+        firestore.collection("bookings").document(bookingId)
+                .update(
+                        "status", "cancelled_by_user",
+                        "userAccepted", false,
+                        "driverAccepted", false,
+                        "selectedDriverId", null,
+                        "driverId", null,
+                        "endedByUser", true
+                )
+                .addOnSuccessListener(aVoid -> {
+                    Toast.makeText(this, "Subscription ended successfully", Toast.LENGTH_SHORT).show();
+                    progressBar.setVisibility(View.GONE);
+                })
+                .addOnFailureListener(e -> {
+                    progressBar.setVisibility(View.GONE);
+                    Toast.makeText(this, "Failed to end subscription: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                });
     }
 
     @Override
