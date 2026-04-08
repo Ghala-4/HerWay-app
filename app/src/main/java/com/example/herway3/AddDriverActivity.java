@@ -34,7 +34,6 @@ public class AddDriverActivity extends AppCompatActivity {
 
         // ربط EditTexts بـ XML
         etDriverName = findViewById(R.id.etDriverName);
-        etCarNumber = findViewById(R.id.etCarNumber);
         etPhone = findViewById(R.id.etPhone);
         etCarModel = findViewById(R.id.etCarModel);
         etPlateNumber = findViewById(R.id.etPlateNumber);

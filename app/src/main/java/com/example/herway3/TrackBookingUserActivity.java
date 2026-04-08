@@ -14,11 +14,13 @@ public class TrackBookingUserActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_track_booking_user);
 
-        ImageButton btnBack = findViewById(R.id.btnBackTrack);
         trackingStatus = findViewById(R.id.tvTrackingStatus);
 
         // زر الرجوع
-        btnBack.setOnClickListener(v -> onBackPressed());
+        ImageButton btnBack = findViewById(R.id.btnBack);
+        if (btnBack != null) {
+            btnBack.setOnClickListener(v -> finish());
+        }
 
         // رسالة مبدئية
         trackingStatus.setText("Tracking your ride in real-time...\nPlease wait while we connect to your driver.");

@@ -13,13 +13,13 @@ public class HelpActivity extends AppCompatActivity {
         setContentView(R.layout.activity_help);
 
         // زر الرجوع
-        ImageButton btnBack = findViewById(R.id.btnBackHelp);
+        ImageButton btnBack = findViewById(R.id.btnBack);
         btnBack.setOnClickListener(v -> finish());
 
         // نص المساعدة
         TextView helpText = findViewById(R.id.helpText);
         helpText.setText("If you need help, contact support at support@herway.com\n\n" +
-                "You can also visit our FAQ page or call 800-123-456.\n\n" +
+                " or you can call us with this number 800-123-456.\n\n" +
                 "We’re here to make your ride safe and comfortable 💕");
     }
 }

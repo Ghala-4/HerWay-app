@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">HerWay3</string>
+    <string name="app_name">HerWay</string>
     <string name="login">Login</string>
     <string name="create_account">Create Account</string>
     <string name="username_or_email">Username or Email</string>
